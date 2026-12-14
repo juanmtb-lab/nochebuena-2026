@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1F1A">
+  <meta name="description" content="Recuerdos, fotos, menú y música de nuestra cena de Nochebuena 2026.">
+  <title>Nochebuena 2026 · Álbum Familiar</title>
+
+  <!-- Favicon minimalista en SVG (sin peticiones extra) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B1F1A'/%3E%3Cpolygon points='32,10 38,25 54,25 41,35 46,51 32,41 18,51 23,35 10,25 26,25' fill='%23D4AF37'/%3E%3C/svg%3E">
+
+  <!-- Tipografías Google Fonts: Playfair Display + Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Lienzo sutil de nieve (respetando prefers-reduced-motion) -->
+  <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
+
+  <main class="page">
+    <!-- 1. CABECERA (HERO) -->
+    <header class="hero">
+      <div class="hero-ornament" aria-hidden="true">
+        <span class="ornament-line"></span>
+        <svg class="ornament-star" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+          <path d="M12 2l2.6 6.8L21.5 11l-6.9 2.2L12 20l-2.6-6.8L2.5 11l6.9-2.2L12 2z" />
+        </svg>
+        <span class="ornament-line"></span>
+      </div>
+
+      <p id="hero-eyebrow" class="hero-eyebrow">24 de diciembre · Familia</p>
+      <h1 id="hero-title" class="hero-title">Nochebuena 2026</h1>
+      <p id="hero-subtitle" class="hero-subtitle">Una noche para disfrutar, brindar y guardar cada recuerdo.</p>
+
+      <!-- Foto de grupo oficial (visible automáticamente en modo "recuerdo") -->
+      <figure id="hero-group-photo" class="group-photo-card" hidden>
+        <button type="button" id="hero-group-photo-btn" class="group-photo-trigger" aria-label="Ampliar foto de grupo oficial">
+          <img id="hero-group-img" src="" alt="" decoding="async">
+          <span class="zoom-pill" aria-hidden="true">Ampliar</span>
+        </button>
+        <figcaption id="hero-group-caption" class="group-photo-caption"></figcaption>
+      </figure>
+    </header>
+
+    <!-- 2. ACCIONES PRINCIPALES (SIEMPRE VISIBLES ARRIBA) -->
+    <section class="card actions-card" aria-label="Álbum compartido de Google Fotos">
+      <a
+        id="btn-ver-fotos"
+        class="btn btn-primary"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span id="btn-ver-icono" class="btn-icon" aria-hidden="true">📸</span>
+        <span id="btn-ver-texto">Ver fotos y vídeos</span>
+      </a>
+
+      <a
+        id="btn-subir-fotos"
+        class="btn btn-secondary"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span id="btn-subir-icono" class="btn-icon" aria-hidden="true">⬆️</span>
+        <span id="btn-subir-texto">Subir mis fotos de hoy</span>
+      </a>
+
+      <p id="album-ayuda" class="helper-note">
+        Al abrir el álbum, pulsa el icono de + o 'Añadir fotos' para compartir tus recuerdos.
+      </p>
+    </section>
+
+    <!-- 3. EL MENÚ DE ESTA NOCHE (OPCIONAL) -->
+    <section id="section-menu" class="card menu-card" aria-labelledby="menu-title" hidden>
+      <details id="menu-details" class="menu-details">
+        <summary class="menu-summary">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">🍷</span>
+            <div>
+              <h2 id="menu-title" class="section-title">El Menú de esta Noche</h2>
+              <p id="menu-subtitle" class="section-subtitle"></p>
+            </div>
+          </div>
+          <span class="chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </span>
+        </summary>
+
+        <div id="menu-content" class="menu-content"></div>
+      </details>
+    </section>
+
+    <!-- 4. BANDA SONORA (OPCIONAL) -->
+    <section id="section-musica" class="card music-card" aria-labelledby="musica-title" hidden>
+      <div class="section-heading">
+        <span class="section-icon" aria-hidden="true">🎶</span>
+        <div>
+          <h2 id="musica-title" class="section-title">Banda Sonora</h2>
+          <p id="musica-desc" class="section-subtitle"></p>
+        </div>
+      </div>
+
+      <a
+        id="btn-musica"
+        class="btn btn-outline"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg class="btn-svg-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
+        </svg>
+        <span id="btn-musica-texto">Abrir playlist</span>
+      </a>
+    </section>
+
+    <!-- 5. MEJORES MOMENTOS (GALERÍA EN MODO "RECUERDO" / AVISO EN MODO "CENA") -->
+    <section id="section-momentos" class="card moments-card" aria-labelledby="momentos-title" hidden>
+      <div class="section-heading">
+        <span class="section-icon" aria-hidden="true">✨</span>
+        <div>
+          <h2 id="momentos-title" class="section-title">Mejores Momentos</h2>
+          <p id="momentos-subtitle" class="section-subtitle"></p>
+        </div>
+      </div>
+
+      <p id="momentos-aviso" class="moments-placeholder" hidden></p>
+      <div id="momentos-grid" class="moments-grid" hidden></div>
+    </section>
+
+    <!-- 6. PIE DE PÁGINA -->
+    <footer class="footer">
+      <div class="footer-divider" aria-hidden="true"></div>
+      <p id="footer-dedicatoria" class="footer-dedicatoria"></p>
+      <p id="footer-anio" class="footer-anio"></p>
+    </footer>
+  </main>
+
+  <!-- LIGHTBOX NATIVO LIGERO PARA AMPLIAR FOTOS -->
+  <dialog id="lightbox" class="lightbox" aria-label="Visor de fotografía">
+    <div class="lightbox-shell">
+      <div class="lightbox-topbar">
+        <span id="lightbox-counter" class="lightbox-counter"></span>
+        <button type="button" id="lightbox-close" class="lightbox-icon-btn" aria-label="Cerrar foto">
+          ✕
+        </button>
+      </div>
+
+      <div class="lightbox-stage">
+        <button type="button" id="lightbox-prev" class="lightbox-nav-btn" aria-label="Foto anterior">
+          ‹
+        </button>
+
+        <figure class="lightbox-figure">
+          <img id="lightbox-img" src="" alt="">
+          <figcaption id="lightbox-caption" class="lightbox-caption"></figcaption>
+        </figure>
+
+        <button type="button" id="lightbox-next" class="lightbox-nav-btn" aria-label="Foto siguiente">
+          ›
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

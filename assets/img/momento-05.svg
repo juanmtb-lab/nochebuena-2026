@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Junto al árbol de Navidad">
+  <defs>
+    <linearGradient id="g5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15372E" />
+      <stop offset="100%" stop-color="#0A1B17" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#g5)" />
+  <circle cx="400" cy="340" r="190" fill="#D4AF37" fill-opacity="0.1" />
+  <rect x="34" y="34" width="732" height="732" rx="20" fill="none" stroke="#D4AF37" stroke-opacity="0.28" stroke-width="2" />
+  <text x="400" y="355" text-anchor="middle" font-size="96">🎄</text>
+  <text x="400" y="470" text-anchor="middle" fill="#F8F9FA" font-family="Georgia, serif" font-size="36">Momento 05</text>
+  <text x="400" y="520" text-anchor="middle" fill="#D4AF37" font-family="system-ui, sans-serif" font-size="22">Detalles junto al árbol</text>
+</svg>
