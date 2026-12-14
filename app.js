@@ -51,6 +51,30 @@
     ? cfg.cabecera.subtituloRecuerdo
     : cfg.cabecera.subtituloCena;
 
+  // Insignia dinámica de estado / cuenta atrás
+  const statusPill = $("hero-status-pill");
+  if (statusPill) {
+    if (esRecuerdo) {
+      statusPill.textContent = "✨ Recuerdo de Nochebuena 2026";
+      statusPill.hidden = false;
+    } else {
+      const hoy = new Date();
+      const fechaCena = new Date(2026, 11, 24); // 24 de diciembre de 2026
+      const inicioHoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+      const diffDias = Math.round((fechaCena - inicioHoy) / 86400000);
+      if (diffDias > 1) {
+        statusPill.textContent = `✨ Faltan ${diffDias} días para brindar juntos`;
+        statusPill.hidden = false;
+      } else if (diffDias === 1) {
+        statusPill.textContent = "✨ ¡Mañana es Nochebuena!";
+        statusPill.hidden = false;
+      } else if (diffDias === 0) {
+        statusPill.textContent = "🥂 ¡Hoy es Nochebuena!";
+        statusPill.hidden = false;
+      }
+    }
+  }
+
   const groupPhotoCard = $("hero-group-photo");
   if (esRecuerdo && cfg.cabecera.fotoGrupo?.src) {
     const groupImg = $("hero-group-img");
@@ -368,7 +392,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     4. BANDA SONORA (OPCIONAL)
+     4. BANDA SONORA (OPCIONAL + REPRODUCTOR / MINIATURA DE SPOTIFY)
      -------------------------------------------------------------------------- */
   if (cfg.musica?.mostrar && cfg.musica.urlPlaylist) {
     $("musica-title").textContent = cfg.musica.titulo || "Banda Sonora";
@@ -376,6 +400,17 @@
     $("musica-desc").hidden = !cfg.musica.descripcion;
     $("btn-musica").href = cfg.musica.urlPlaylist;
     $("btn-musica-texto").textContent = cfg.musica.textoBoton || "Abrir playlist";
+
+    if (cfg.musica.mostrarReproductorSpotify !== false) {
+      const match = cfg.musica.urlPlaylist.match(/open\.spotify\.com\/playlist\/([a-zA-Z0-9]+)/);
+      if (match && match[1]) {
+        const embedIframe = $("spotify-embed");
+        const embedWrap = $("spotify-embed-wrap");
+        embedIframe.src = `https://open.spotify.com/embed/playlist/${match[1]}?utm_source=generator&theme=0`;
+        embedWrap.hidden = false;
+      }
+    }
+
     $("section-musica").hidden = false;
   }
 

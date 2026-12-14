@@ -181,6 +181,11 @@ window.NOCHEBUENA_CONFIG = {
             etiqueta: "Bodega"
           },
           {
+            nombre: "Cava",
+            detalle: "Bien frío para el brindis de Nochebuena",
+            etiqueta: "Brindis"
+          },
+          {
             nombre: "Agua",
             detalle: "Esperando confirmación… 😉",
             etiqueta: "Pendiente"
@@ -214,8 +219,9 @@ window.NOCHEBUENA_CONFIG = {
   // 4. Sección "Banda Sonora"
   musica: {
     mostrar: true,              // Cambia a false si no quieres mostrar la playlist
+    mostrarReproductorSpotify: true, // Muestra la miniatura y reproductor oficial de Spotify
     titulo: "Banda Sonora de la Cena",
-    descripcion: "Clásicos navideños y canciones para la sobremesa.",
+    descripcion: "Escucha un adelanto aquí o ábrela completa en Spotify.",
     textoBoton: "Abrir playlist en Spotify",
     urlPlaylist: "https://open.spotify.com/playlist/3YiEZrH9jT1zcCLGHo9XAU?si=QfmdDgG_QwO9C4yxvYyg6Q&utm_source=copy-link&pt=261d9fe12b7482b6e7aba5a4272fb388&pi=pFNcPStnQBChq&sci=spotify%3Acard-config%3A2N69sMv5zuOsH3mWBqDZlb"
   },
