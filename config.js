@@ -61,8 +61,18 @@ window.NOCHEBUENA_CONFIG = {
     mostrarEnRecuerdo: true,    // Cambia a false si quieres ocultarlo en modo "recuerdo"
     abiertoPorDefecto: false,   // true = desplegado al abrir la web; false = tarjeta desplegable cerrada
     titulo: "Carta de Nochebuena",
-    subtitulo: "Pulsa para ver los pases, bebidas y sobremesa",
-    notaCarta: "Toca la ★ junto a cualquier plato para marcar tus favoritos de esta noche.",
+    subtitulo: "Pulsa para ver los pases, votar tus platos y ver el ranking",
+    notaCarta: "Puntúa cada plato del 1 al 5 ★ para sacar la media familiar y el Ranking de la noche.",
+    // Sistema de puntuación (1 a 5 estrellas) y media compartida
+    votaciones: {
+      activas: true,
+      /**
+       * OPCIONAL (para media compartida real entre los 12 móviles):
+       * Pega aquí la URL de tu Google Apps Script (ver google-apps-script/votaciones.gs).
+       * Si se deja vacío (""), funciona igualmente en local para probar en tu móvil.
+       */
+      urlApi: ""
+    },
     secciones: [
       {
         id: "aperitivos",

@@ -87,3 +87,20 @@ Al día siguiente de la cena, actualiza la web en 2 minutos para que todos los q
 
 ### 💡 Consejo para grabar los llaveros NFC
 Graba esa URL final (`https://TU-USUARIO.github.io/nochebuena-2026/`) como registro de tipo **URL / URI** usando una app gratuita como **NFC Tools** (Android/iOS). Al estar alojada con HTTPS en GitHub Pages, se abrirá directamente al acercar cualquier móvil sin instalar nada.
+
+---
+
+## ⭐ 4. Activar la media real compartida de votaciones (Google Sheets gratis)
+
+Cada plato del menú incluye puntuación del **1 al 5 ★** y una pestaña **🏆 Ranking** con los platos mejor valorados. Sin configurar nada funciona en local en cada móvil; para calcular la **media real entre los 12 móviles** (gratis y sin servidor):
+
+1. Crea una Hoja de Cálculo en Google Sheets (ej. `Votaciones Nochebuena 2026`).
+2. Entra en **Extensiones** → **Apps Script**.
+3. Pega el contenido completo del archivo `google-apps-script/votaciones.gs` y pulsa **Guardar**.
+4. Pulsa **Implementar** → **Nueva implementación**:
+   - Tipo: **Aplicación web**
+   - Ejecutar como: **Yo**
+   - Quién tiene acceso: **Cualquier persona**
+5. Copia la URL generada (`https://script.google.com/macros/s/.../exec`), pégala en `config.js` dentro de `menu.votaciones.urlApi` y haz `git push`.
+
+A partir de ese momento, cada voto se registra en tu Google Sheet (sin duplicados por móvil: si alguien cambia su nota, se actualiza) y todos verán el **Ranking familiar en directo**.

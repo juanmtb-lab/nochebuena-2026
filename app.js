@@ -120,7 +120,7 @@
   $("album-ayuda").textContent = cfg.album.ayudaSubir || "";
 
   /* --------------------------------------------------------------------------
-     3. EL MENÚ DE ESTA NOCHE (CARTA INTERACTIVA + FAVORITOS)
+     3. EL MENÚ DE ESTA NOCHE (CARTA INTERACTIVA + PUNTUACIONES Y RANKING)
      -------------------------------------------------------------------------- */
   const mostrarMenu =
     Boolean(cfg.menu?.mostrar) && (!esRecuerdo || cfg.menu.mostrarEnRecuerdo !== false);
@@ -130,7 +130,7 @@
     const menuDetails = $("menu-details");
     const menuContent = $("menu-content");
 
-    $("menu-title").textContent = cfg.menu.titulo || "El Menú de esta Noche";
+    $("menu-title").textContent = cfg.menu.titulo || "Carta de Nochebuena";
     $("menu-subtitle").textContent = cfg.menu.subtitulo || "";
     $("menu-subtitle").hidden = !cfg.menu.subtitulo;
 
@@ -138,20 +138,51 @@
       menuDetails.open = true;
     }
 
-    const FAV_STORAGE_KEY = "nochebuena2026_favoritos";
-    const favoritos = new Set();
+    const votacionesActivas = cfg.menu.votaciones?.activas !== false;
+    const apiUrl = (cfg.menu.votaciones?.urlApi || "").trim();
+    const modoRemoto = votacionesActivas && apiUrl.length > 0;
+
+    const VOTES_STORAGE_KEY = "nochebuena2026_votos_v1";
+    const VOTER_ID_KEY = "nochebuena2026_voter_id";
+
+    // Identificador anónimo por dispositivo para actualizar el voto sin duplicarlo
+    function obtenerVoterId() {
+      try {
+        let id = window.localStorage.getItem(VOTER_ID_KEY);
+        if (!id) {
+          id =
+            "v-" +
+            Date.now().toString(36) +
+            "-" +
+            Math.random().toString(36).slice(2, 10);
+          window.localStorage.setItem(VOTER_ID_KEY, id);
+        }
+        return id;
+      } catch (_) {
+        return "v-anon-" + Math.random().toString(36).slice(2, 10);
+      }
+    }
+
+    const voterId = obtenerVoterId();
+    const misVotos = {};
+    let statsRemotas = {}; // { dishId: { avg: 4.8, count: 6 } }
+    let cargandoRemoto = false;
+
     try {
-      const guardados = JSON.parse(window.localStorage.getItem(FAV_STORAGE_KEY) || "[]");
-      if (Array.isArray(guardados)) {
-        guardados.forEach((id) => favoritos.add(id));
+      const guardados = JSON.parse(window.localStorage.getItem(VOTES_STORAGE_KEY) || "{}");
+      if (guardados && typeof guardados === "object") {
+        Object.keys(guardados).forEach((k) => {
+          const val = Number(guardados[k]);
+          if (val >= 1 && val <= 5) misVotos[k] = val;
+        });
       }
     } catch (_) {
       // Ignora si el navegador bloquea localStorage
     }
 
-    function guardarFavoritos() {
+    function guardarMisVotos() {
       try {
-        window.localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(Array.from(favoritos)));
+        window.localStorage.setItem(VOTES_STORAGE_KEY, JSON.stringify(misVotos));
       } catch (_) {
         // Ignora en modo privado estricto
       }
@@ -171,21 +202,95 @@
             id: `${seccion.id || idx}-${pIdx}`,
             nombre: plato,
             detalle: "",
-            etiqueta: ""
+            etiqueta: "",
+            categoria: seccion.categoria
           };
         }
         return {
           id: `${seccion.id || idx}-${pIdx}`,
           nombre: plato.nombre || "",
           detalle: plato.detalle || "",
-          etiqueta: plato.etiqueta || ""
+          etiqueta: plato.etiqueta || "",
+          categoria: seccion.categoria
         };
       })
     }));
 
+    function obtenerStatPlato(dishId) {
+      if (modoRemoto && statsRemotas[dishId]) {
+        return statsRemotas[dishId];
+      }
+      if (misVotos[dishId]) {
+        return { avg: misVotos[dishId], count: 1 };
+      }
+      return null;
+    }
+
+    function contarPlatosConVoto() {
+      let total = 0;
+      seccionesNormalizadas.forEach((s) => {
+        s.platos.forEach((p) => {
+          if (obtenerStatPlato(p.id)) total++;
+        });
+      });
+      return total;
+    }
+
+    function formatearNota(num) {
+      return Number(num).toFixed(1).replace(".", ",");
+    }
+
+    async function cargarStatsRemotas() {
+      if (!modoRemoto) return;
+      cargandoRemoto = true;
+      try {
+        const res = await fetch(apiUrl, { method: "GET" });
+        const data = await res.json();
+        if (data && data.ok && data.stats) {
+          statsRemotas = data.stats;
+        }
+      } catch (err) {
+        console.warn("No se pudieron cargar las medias en directo:", err);
+      } finally {
+        cargandoRemoto = false;
+        renderTabs();
+        renderSecciones();
+      }
+    }
+
+    async function enviarVoto(plato, puntuacion) {
+      misVotos[plato.id] = puntuacion;
+      guardarMisVotos();
+      renderTabs();
+      renderSecciones();
+
+      if (!modoRemoto) return;
+
+      try {
+        const res = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            voterId,
+            dishId: plato.id,
+            dishName: plato.nombre,
+            score: puntuacion
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok && data.stats) {
+          statsRemotas = data.stats;
+          renderTabs();
+          renderSecciones();
+        }
+      } catch (err) {
+        console.warn("No se pudo enviar el voto al servidor:", err);
+      }
+    }
+
     let filtroActivo = "todo";
 
-    if (cfg.menu.notaCarta) {
+    if (cfg.menu.notaCarta && votacionesActivas) {
       const helper = document.createElement("p");
       helper.className = "menu-helper";
       helper.textContent = cfg.menu.notaCarta;
@@ -210,9 +315,16 @@
           id: s.id,
           label: s.icono ? `${s.icono} ${s.etiquetaCorta}` : s.etiquetaCorta,
           count: null
-        })),
-        { id: "favoritos", label: "★ Mis favoritos", count: favoritos.size }
+        }))
       ];
+
+      if (votacionesActivas) {
+        tabs.push({
+          id: "ranking",
+          label: "🏆 Ranking",
+          count: contarPlatosConVoto()
+        });
+      }
 
       tabs.forEach((tab) => {
         const btn = document.createElement("button");
@@ -225,7 +337,7 @@
         spanLabel.textContent = tab.label;
         btn.appendChild(spanLabel);
 
-        if (tab.count !== null) {
+        if (tab.count !== null && tab.count > 0) {
           const badge = document.createElement("span");
           badge.className = "menu-tab-count";
           badge.textContent = String(tab.count);
@@ -242,23 +354,134 @@
       });
     }
 
+    function renderRanking(fragment) {
+      const todos = [];
+      seccionesNormalizadas.forEach((s) => {
+        s.platos.forEach((p) => {
+          const stat = obtenerStatPlato(p.id);
+          if (stat && stat.count > 0) {
+            todos.push({
+              ...p,
+              avg: stat.avg,
+              count: stat.count,
+              miNota: misVotos[p.id] || 0
+            });
+          }
+        });
+      });
+
+      todos.sort((a, b) => b.avg - a.avg || b.count - a.count || a.nombre.localeCompare(b.nombre));
+
+      const card = document.createElement("article");
+      card.className = "ranking-card";
+
+      const header = document.createElement("div");
+      header.className = "ranking-header";
+
+      const headerText = document.createElement("div");
+      const title = document.createElement("h3");
+      title.className = "ranking-title";
+      title.textContent = "Los favoritos de Nochebuena";
+      headerText.appendChild(title);
+
+      const modeNote = document.createElement("p");
+      modeNote.className = "ranking-sub";
+      modeNote.textContent = modoRemoto
+        ? "Media familiar en directo entre todos los móviles"
+        : "Tus puntuaciones guardadas en este móvil";
+      headerText.appendChild(modeNote);
+      header.appendChild(headerText);
+
+      if (modoRemoto) {
+        const refreshBtn = document.createElement("button");
+        refreshBtn.type = "button";
+        refreshBtn.className = "ranking-refresh-btn";
+        refreshBtn.textContent = cargandoRemoto ? "…" : "↻";
+        refreshBtn.setAttribute("aria-label", "Actualizar medias");
+        refreshBtn.addEventListener("click", cargarStatsRemotas);
+        header.appendChild(refreshBtn);
+      }
+
+      card.appendChild(header);
+
+      if (todos.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "menu-empty-favs";
+        empty.textContent =
+          "Aún no hay puntuaciones. Vuelve a la carta y puntúa tus platos del 1 al 5 ★ para inaugurar el ranking.";
+        card.appendChild(empty);
+        fragment.appendChild(card);
+        return;
+      }
+
+      const list = document.createElement("ol");
+      list.className = "ranking-list";
+
+      const medallas = ["🥇", "🥈", "🥉"];
+      todos.forEach((item, idx) => {
+        const li = document.createElement("li");
+        li.className = "ranking-row" + (idx < 3 ? " is-top" : "");
+
+        const pos = document.createElement("span");
+        pos.className = "ranking-pos";
+        pos.textContent = idx < 3 ? medallas[idx] : `#${idx + 1}`;
+        li.appendChild(pos);
+
+        const body = document.createElement("div");
+        body.className = "ranking-body";
+
+        const top = document.createElement("div");
+        top.className = "ranking-top";
+
+        const name = document.createElement("span");
+        name.className = "ranking-name";
+        name.textContent = item.nombre;
+        top.appendChild(name);
+
+        const score = document.createElement("span");
+        score.className = "ranking-score";
+        score.textContent = `${formatearNota(item.avg)} ★`;
+        top.appendChild(score);
+
+        body.appendChild(top);
+
+        const meta = document.createElement("div");
+        meta.className = "ranking-meta";
+        const votosTexto = item.count === 1 ? "1 voto" : `${item.count} votos`;
+        meta.textContent = `${item.categoria} · ${votosTexto}`;
+        body.appendChild(meta);
+
+        const barTrack = document.createElement("div");
+        barTrack.className = "ranking-bar-track";
+        const barFill = document.createElement("div");
+        barFill.className = "ranking-bar-fill";
+        barFill.style.width = `${Math.min(100, Math.round((item.avg / 5) * 100))}%`;
+        barTrack.appendChild(barFill);
+        body.appendChild(barTrack);
+
+        li.appendChild(body);
+        list.appendChild(li);
+      });
+
+      card.appendChild(list);
+      fragment.appendChild(card);
+    }
+
     function renderSecciones() {
       sectionsContainer.textContent = "";
       const fragment = document.createDocumentFragment();
-      let totalMostrados = 0;
+
+      if (filtroActivo === "ranking" && votacionesActivas) {
+        renderRanking(fragment);
+        sectionsContainer.appendChild(fragment);
+        return;
+      }
 
       seccionesNormalizadas.forEach((seccion) => {
-        if (filtroActivo !== "todo" && filtroActivo !== "favoritos" && filtroActivo !== seccion.id) {
+        if (filtroActivo !== "todo" && filtroActivo !== seccion.id) {
           return;
         }
-
-        const platosFiltrados =
-          filtroActivo === "favoritos"
-            ? seccion.platos.filter((p) => favoritos.has(p.id))
-            : seccion.platos;
-
-        if (platosFiltrados.length === 0) return;
-        totalMostrados += platosFiltrados.length;
+        if (seccion.platos.length === 0) return;
 
         const group = document.createElement("article");
         group.className = "menu-group";
@@ -313,7 +536,7 @@
         const list = document.createElement("ul");
         list.className = "menu-list";
 
-        platosFiltrados.forEach((plato) => {
+        seccion.platos.forEach((plato) => {
           const item = document.createElement("li");
           item.className = "menu-dish";
 
@@ -344,30 +567,44 @@
             main.appendChild(detail);
           }
 
-          const favBtn = document.createElement("button");
-          favBtn.type = "button";
-          const esFav = favoritos.has(plato.id);
-          favBtn.className = "menu-fav-btn" + (esFav ? " is-fav" : "");
-          favBtn.textContent = esFav ? "★" : "☆";
-          favBtn.setAttribute("aria-pressed", esFav ? "true" : "false");
-          favBtn.setAttribute(
-            "aria-label",
-            esFav ? `Quitar ${plato.nombre} de favoritos` : `Marcar ${plato.nombre} como favorito`
-          );
+          if (votacionesActivas) {
+            const ratingRow = document.createElement("div");
+            ratingRow.className = "dish-rating-row";
 
-          favBtn.addEventListener("click", () => {
-            if (favoritos.has(plato.id)) {
-              favoritos.delete(plato.id);
-            } else {
-              favoritos.add(plato.id);
+            const starsGroup = document.createElement("div");
+            starsGroup.className = "star-picker";
+            starsGroup.setAttribute("role", "group");
+            starsGroup.setAttribute("aria-label", `Puntuar ${plato.nombre}`);
+
+            const miNota = misVotos[plato.id] || 0;
+            for (let s = 1; s <= 5; s++) {
+              const starBtn = document.createElement("button");
+              starBtn.type = "button";
+              starBtn.className = "star-btn" + (s <= miNota ? " is-filled" : "");
+              starBtn.textContent = s <= miNota ? "★" : "☆";
+              starBtn.setAttribute("aria-label", `Puntuar ${plato.nombre} con ${s} de 5`);
+              starBtn.setAttribute("aria-pressed", s === miNota ? "true" : "false");
+              starBtn.addEventListener("click", () => enviarVoto(plato, s));
+              starsGroup.appendChild(starBtn);
             }
-            guardarFavoritos();
-            renderTabs();
-            renderSecciones();
-          });
+
+            const stat = obtenerStatPlato(plato.id);
+            const avgPill = document.createElement("span");
+            avgPill.className = "dish-avg-pill" + (stat ? " has-votes" : "");
+            if (stat) {
+              avgPill.textContent = modoRemoto
+                ? `${formatearNota(stat.avg)} ★ (${stat.count})`
+                : `Tu nota: ${stat.avg}/5`;
+            } else {
+              avgPill.textContent = "Sin votos";
+            }
+
+            ratingRow.appendChild(starsGroup);
+            ratingRow.appendChild(avgPill);
+            main.appendChild(ratingRow);
+          }
 
           item.appendChild(main);
-          item.appendChild(favBtn);
           list.appendChild(item);
         });
 
@@ -375,19 +612,14 @@
         fragment.appendChild(group);
       });
 
-      if (filtroActivo === "favoritos" && totalMostrados === 0) {
-        const empty = document.createElement("p");
-        empty.className = "menu-empty-favs";
-        empty.textContent =
-          "Todavía no has marcado ningún plato. Pulsa ☆ junto a los platos que más te apetezcan.";
-        fragment.appendChild(empty);
-      }
-
       sectionsContainer.appendChild(fragment);
     }
 
     renderTabs();
     renderSecciones();
+    if (modoRemoto) {
+      cargarStatsRemotas();
+    }
     sectionMenu.hidden = false;
   }
 

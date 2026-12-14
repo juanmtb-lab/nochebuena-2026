@@ -723,47 +723,206 @@ body {
   color: var(--ink-muted);
 }
 
-.menu-fav-btn {
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
+/* Fila de puntuación 1–5 estrellas por plato */
+.dish-rating-row {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.star-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.star-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  border: 1px solid rgba(138, 98, 64, 0.2);
+  border-radius: 10px;
+  border: 1px solid rgba(138, 98, 64, 0.16);
   background: var(--ivory);
   color: var(--wood-light);
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   line-height: 1;
   cursor: pointer;
-  transition: transform 0.15s ease, color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.12s ease, color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
-.menu-fav-btn:hover {
+.star-btn:hover {
   border-color: var(--metal-gold);
   color: var(--metal-bronze);
 }
 
-.menu-fav-btn:active {
+.star-btn:active {
   transform: scale(0.9);
 }
 
-.menu-fav-btn.is-fav {
+.star-btn:focus-visible {
+  outline: 2px solid var(--metal-bronze);
+  outline-offset: 2px;
+}
+
+.star-btn.is-filled {
   color: #16221D;
   background: var(--metal-gradient);
   border-color: var(--metal-bronze);
-  box-shadow: 0 4px 10px rgba(174, 136, 62, 0.28);
+  box-shadow: 0 3px 8px rgba(174, 136, 62, 0.25);
+}
+
+.dish-avg-pill {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ivory);
+  border: 1px solid rgba(138, 98, 64, 0.14);
+}
+
+.dish-avg-pill.has-votes {
+  color: var(--pine-deep);
+  background: rgba(200, 162, 83, 0.18);
+  border-color: rgba(200, 162, 83, 0.45);
+}
+
+/* Tarjeta de Ranking */
+.ranking-card {
+  border-radius: 18px;
+  padding: 18px 16px;
+  background: #FFFFFF;
+  border: 1px solid rgba(200, 162, 83, 0.35);
+  box-shadow: 0 8px 22px rgba(93, 64, 41, 0.08);
+  animation: menuFadeIn 0.24s ease;
+}
+
+.ranking-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(138, 98, 64, 0.16);
+}
+
+.ranking-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.24rem;
+  color: var(--ink);
+}
+
+.ranking-sub {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: var(--wood);
+}
+
+.ranking-refresh-btn {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(138, 98, 64, 0.25);
+  background: var(--ivory);
+  color: var(--wood-dark);
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.ranking-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ranking-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: var(--ivory);
+  border: 1px solid rgba(138, 98, 64, 0.14);
+}
+
+.ranking-row.is-top {
+  background: linear-gradient(135deg, #FFFDF8 0%, var(--ivory-soft) 100%);
+  border-color: rgba(200, 162, 83, 0.48);
+}
+
+.ranking-pos {
+  flex-shrink: 0;
+  width: 32px;
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--wood-dark);
+}
+
+.ranking-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ranking-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ranking-name {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ranking-score {
+  flex-shrink: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--metal-bronze);
+}
+
+.ranking-meta {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.ranking-bar-track {
+  margin-top: 7px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(138, 98, 64, 0.14);
+  overflow: hidden;
+}
+
+.ranking-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--metal-gradient);
 }
 
 .menu-empty-favs {
-  margin: 6px 0 4px;
-  padding: 22px 16px;
+  margin: 12px 0 4px;
+  padding: 20px 14px;
   border-radius: 14px;
   border: 1px dashed rgba(138, 98, 64, 0.35);
-  background: #FFFFFF;
+  background: var(--ivory);
   text-align: center;
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   color: var(--ink-secondary);
 }
 
