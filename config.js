@@ -42,8 +42,7 @@ window.NOCHEBUENA_CONFIG = {
 
   // 2. Acciones Principales (Álbum de Google Fotos)
   album: {
-    // ⚠️ IMPORTANTE: Sustituye esta URL por el enlace real de tu Álbum Compartido de Google Fotos
-    urlGoogleFotos: "https://photos.app.goo.gl/REEMPLAZA-CON-TU-ENLACE",
+    urlGoogleFotos: "https://photos.app.goo.gl/jUo5HahDVxb4D5Wy9",
     botonVer: {
       icono: "📸",
       texto: "Ver fotos y vídeos"
@@ -96,8 +95,7 @@ window.NOCHEBUENA_CONFIG = {
     titulo: "Banda Sonora de la Cena",
     descripcion: "Clásicos navideños y canciones para la sobremesa.",
     textoBoton: "Abrir playlist en Spotify",
-    // ⚠️ Sustituye por el enlace real a tu playlist de Spotify o YouTube Music
-    urlPlaylist: "https://open.spotify.com/playlist/37i9dQZF1DX0Yxoavh5qJV"
+    urlPlaylist: "https://open.spotify.com/playlist/3YiEZrH9jT1zcCLGHo9XAU?si=QfmdDgG_QwO9C4yxvYyg6Q&utm_source=copy-link&pt=261d9fe12b7482b6e7aba5a4272fb388&pi=pFNcPStnQBChq&sci=spotify%3Acard-config%3A2N69sMv5zuOsH3mWBqDZlb"
   },
 
   // 5. Sección "Mejores Momentos"
