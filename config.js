@@ -60,30 +60,152 @@ window.NOCHEBUENA_CONFIG = {
     mostrar: true,              // Cambia a false si no quieres mostrar el menú
     mostrarEnRecuerdo: true,    // Cambia a false si quieres ocultarlo en modo "recuerdo"
     abiertoPorDefecto: false,   // true = desplegado al abrir la web; false = tarjeta desplegable cerrada
-    titulo: "El Menú de esta Noche",
-    subtitulo: "Hecho con cariño para brindar juntos",
+    titulo: "Carta de Nochebuena",
+    subtitulo: "Pulsa para ver los pases, bebidas y sobremesa",
+    notaCarta: "Toca la ★ junto a cualquier plato para marcar tus favoritos de esta noche.",
     secciones: [
       {
-        categoria: "Para picar y compartir",
+        id: "aperitivos",
+        etiquetaCorta: "Aperitivos",
+        icono: "🦐",
+        categoria: "Aperitivos y Primeros",
+        subtitulo: "Para compartir al centro y empezar celebrando",
+        imagen: "assets/img/menu-aperitivos.jpg",
+        imagenAlt: "Mesa navideña con marisco, gamba roja, ostras, vieiras y tabla de embutidos",
         platos: [
-          "Jamón ibérico de bellota y tabla de quesos curados",
-          "Langostinos a la plancha con sal en escamas",
-          "Crema suave de marisco con picatostes caseros"
+          {
+            nombre: "Ensaladilla rusa",
+            detalle: "Acompañada de marineras con anchoas",
+            etiqueta: "Clásico"
+          },
+          {
+            nombre: "Gamba roja a la plancha",
+            detalle: "A la plancha con un toque de sal",
+            etiqueta: "Del mar"
+          },
+          {
+            nombre: "Bocas de cangrejo",
+            detalle: "Frescas y listas para disfrutar",
+            etiqueta: "Del mar"
+          },
+          {
+            nombre: "Tostas de ahumados",
+            detalle: "Estilo Tuc con queso parmesano rallado por encima",
+            etiqueta: "Bocado"
+          },
+          {
+            nombre: "Pata de pulpo",
+            detalle: "Tierna y en su punto",
+            etiqueta: "Del mar"
+          },
+          {
+            nombre: "Tabla de embutidos",
+            detalle: "Variedad de quesos, jamón, lomo, frutos secos y uva",
+            etiqueta: "Ibérico"
+          },
+          {
+            nombre: "Tostas de foie",
+            detalle: "Sobre pan con cebolla caramelizada y jamón serrano",
+            etiqueta: "Gourmet"
+          },
+          {
+            nombre: "Mojama y hueva",
+            detalle: "Salazones tradicionales del Mediterráneo",
+            etiqueta: "Del mar"
+          },
+          {
+            nombre: "Vieiras",
+            detalle: "Delicadas y llenas de sabor",
+            etiqueta: "Del mar"
+          },
+          {
+            nombre: "Ostras",
+            detalle: "Frescas para brindar",
+            etiqueta: "Del mar"
+          }
         ]
       },
       {
-        categoria: "Plato principal",
+        id: "postres",
+        etiquetaCorta: "Postres",
+        icono: "🍰",
+        categoria: "Postres",
+        subtitulo: "El toque dulce para cerrar la cena",
+        imagen: "assets/img/menu-postres.jpg",
+        imagenAlt: "Tiramisú artesanal, panettone navideño y dulces variados",
         platos: [
-          "Cordero asado a baja temperatura con patatas panadera",
-          "Alternativa: Lubina al horno con verduras asadas"
+          {
+            nombre: "Tiramisú",
+            detalle: "Cremoso, suave y con su punto de cacao",
+            etiqueta: "Dulce"
+          },
+          {
+            nombre: "Panettone",
+            detalle: "Esponjoso clásico de Navidad",
+            etiqueta: "Navidad"
+          },
+          {
+            nombre: "Dulces varios",
+            detalle: "Surtido navideño para compartir al centro",
+            etiqueta: "Tradición"
+          }
         ]
       },
       {
-        categoria: "Postres y sobremesa",
+        id: "bebidas",
+        etiquetaCorta: "Bebidas",
+        icono: "🍷",
+        categoria: "Bodega y Bebidas",
+        subtitulo: "Para acompañar cada bocado",
+        imagen: "assets/img/menu-bebidas.jpg",
+        imagenAlt: "Copas de vino tinto, blanco, vermut y cerveza en mesa navideña",
         platos: [
-          "Tarta de queso al horno con frutos rojos",
-          "Surtido de turrones, polvorones y mazapanes",
-          "Cava, sidra y café para el brindis"
+          {
+            nombre: "Vermut",
+            detalle: "Ideal para abrir el apetito",
+            etiqueta: "Aperitivo"
+          },
+          {
+            nombre: "Cerveza",
+            detalle: "También disponible sin alcohol",
+            etiqueta: "Con / 0,0"
+          },
+          {
+            nombre: "Vino blanco",
+            detalle: "Bien frío para el marisco y los salazones",
+            etiqueta: "Bodega"
+          },
+          {
+            nombre: "Vino tinto",
+            detalle: "Perfecto para los embutidos y el foie",
+            etiqueta: "Bodega"
+          },
+          {
+            nombre: "Agua",
+            detalle: "Esperando confirmación… 😉",
+            etiqueta: "Pendiente"
+          }
+        ]
+      },
+      {
+        id: "sobremesa",
+        etiquetaCorta: "Sobremesa",
+        icono: "☕",
+        categoria: "Café y Sobremesa",
+        subtitulo: "Para alargar la noche sin prisas",
+        imagen: "assets/img/menu-sobremesa.jpg",
+        imagenAlt: "Café de especialidad y copa de bebida espirituosa con luz cálida",
+        platos: [
+          {
+            nombre: "Café de especialidad",
+            detalle: "Recién hecho para acompañar los postres",
+            etiqueta: "Especialidad"
+          },
+          {
+            nombre: "Bebidas espirituosas",
+            detalle: "Copas y licores para brindar por el 2026",
+            etiqueta: "Sobremesa"
+          }
         ]
       }
     ]

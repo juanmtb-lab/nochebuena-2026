@@ -96,7 +96,7 @@
   $("album-ayuda").textContent = cfg.album.ayudaSubir || "";
 
   /* --------------------------------------------------------------------------
-     3. EL MENÚ DE ESTA NOCHE (OPCIONAL)
+     3. EL MENÚ DE ESTA NOCHE (CARTA INTERACTIVA + FAVORITOS)
      -------------------------------------------------------------------------- */
   const mostrarMenu =
     Boolean(cfg.menu?.mostrar) && (!esRecuerdo || cfg.menu.mostrarEnRecuerdo !== false);
@@ -114,31 +114,256 @@
       menuDetails.open = true;
     }
 
-    const fragment = document.createDocumentFragment();
-    cfg.menu.secciones.forEach((seccion) => {
-      const group = document.createElement("div");
-      group.className = "menu-group";
+    const FAV_STORAGE_KEY = "nochebuena2026_favoritos";
+    const favoritos = new Set();
+    try {
+      const guardados = JSON.parse(window.localStorage.getItem(FAV_STORAGE_KEY) || "[]");
+      if (Array.isArray(guardados)) {
+        guardados.forEach((id) => favoritos.add(id));
+      }
+    } catch (_) {
+      // Ignora si el navegador bloquea localStorage
+    }
 
-      const heading = document.createElement("h3");
-      heading.className = "menu-category";
-      heading.textContent = seccion.categoria;
-      group.appendChild(heading);
+    function guardarFavoritos() {
+      try {
+        window.localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(Array.from(favoritos)));
+      } catch (_) {
+        // Ignora en modo privado estricto
+      }
+    }
 
-      const list = document.createElement("ul");
-      list.className = "menu-list";
+    const seccionesNormalizadas = cfg.menu.secciones.map((seccion, idx) => ({
+      id: seccion.id || `sec-${idx}`,
+      etiquetaCorta: seccion.etiquetaCorta || seccion.categoria,
+      icono: seccion.icono || "",
+      categoria: seccion.categoria,
+      subtitulo: seccion.subtitulo || "",
+      imagen: seccion.imagen || "",
+      imagenAlt: seccion.imagenAlt || seccion.categoria,
+      platos: (seccion.platos || []).map((plato, pIdx) => {
+        if (typeof plato === "string") {
+          return {
+            id: `${seccion.id || idx}-${pIdx}`,
+            nombre: plato,
+            detalle: "",
+            etiqueta: ""
+          };
+        }
+        return {
+          id: `${seccion.id || idx}-${pIdx}`,
+          nombre: plato.nombre || "",
+          detalle: plato.detalle || "",
+          etiqueta: plato.etiqueta || ""
+        };
+      })
+    }));
 
-      (seccion.platos || []).forEach((plato) => {
-        const item = document.createElement("li");
-        item.className = "menu-item";
-        item.textContent = plato;
-        list.appendChild(item);
+    let filtroActivo = "todo";
+
+    if (cfg.menu.notaCarta) {
+      const helper = document.createElement("p");
+      helper.className = "menu-helper";
+      helper.textContent = cfg.menu.notaCarta;
+      menuContent.appendChild(helper);
+    }
+
+    const tabsNav = document.createElement("div");
+    tabsNav.className = "menu-tabs";
+    tabsNav.setAttribute("role", "tablist");
+    tabsNav.setAttribute("aria-label", "Filtrar carta por pase");
+    menuContent.appendChild(tabsNav);
+
+    const sectionsContainer = document.createElement("div");
+    sectionsContainer.className = "menu-sections";
+    menuContent.appendChild(sectionsContainer);
+
+    function renderTabs() {
+      tabsNav.textContent = "";
+      const tabs = [
+        { id: "todo", label: "Carta completa", count: null },
+        ...seccionesNormalizadas.map((s) => ({
+          id: s.id,
+          label: s.icono ? `${s.icono} ${s.etiquetaCorta}` : s.etiquetaCorta,
+          count: null
+        })),
+        { id: "favoritos", label: "★ Mis favoritos", count: favoritos.size }
+      ];
+
+      tabs.forEach((tab) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "menu-tab" + (filtroActivo === tab.id ? " is-active" : "");
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", filtroActivo === tab.id ? "true" : "false");
+
+        const spanLabel = document.createElement("span");
+        spanLabel.textContent = tab.label;
+        btn.appendChild(spanLabel);
+
+        if (tab.count !== null) {
+          const badge = document.createElement("span");
+          badge.className = "menu-tab-count";
+          badge.textContent = String(tab.count);
+          btn.appendChild(badge);
+        }
+
+        btn.addEventListener("click", () => {
+          filtroActivo = tab.id;
+          renderTabs();
+          renderSecciones();
+        });
+
+        tabsNav.appendChild(btn);
+      });
+    }
+
+    function renderSecciones() {
+      sectionsContainer.textContent = "";
+      const fragment = document.createDocumentFragment();
+      let totalMostrados = 0;
+
+      seccionesNormalizadas.forEach((seccion) => {
+        if (filtroActivo !== "todo" && filtroActivo !== "favoritos" && filtroActivo !== seccion.id) {
+          return;
+        }
+
+        const platosFiltrados =
+          filtroActivo === "favoritos"
+            ? seccion.platos.filter((p) => favoritos.has(p.id))
+            : seccion.platos;
+
+        if (platosFiltrados.length === 0) return;
+        totalMostrados += platosFiltrados.length;
+
+        const group = document.createElement("article");
+        group.className = "menu-group";
+
+        if (seccion.imagen) {
+          const banner = document.createElement("div");
+          banner.className = "menu-banner";
+
+          const img = document.createElement("img");
+          img.src = seccion.imagen;
+          img.alt = seccion.imagenAlt;
+          img.loading = "lazy";
+          img.decoding = "async";
+          banner.appendChild(img);
+
+          const overlay = document.createElement("div");
+          overlay.className = "menu-banner-overlay";
+
+          const heading = document.createElement("h3");
+          heading.className = "menu-category";
+          heading.textContent = seccion.categoria;
+          overlay.appendChild(heading);
+
+          if (seccion.subtitulo) {
+            const sub = document.createElement("p");
+            sub.className = "menu-category-sub";
+            sub.textContent = seccion.subtitulo;
+            overlay.appendChild(sub);
+          }
+
+          banner.appendChild(overlay);
+          group.appendChild(banner);
+        } else {
+          const headerPlain = document.createElement("div");
+          headerPlain.className = "menu-group-header-plain";
+
+          const heading = document.createElement("h3");
+          heading.className = "menu-category";
+          heading.textContent = seccion.categoria;
+          headerPlain.appendChild(heading);
+
+          if (seccion.subtitulo) {
+            const sub = document.createElement("p");
+            sub.className = "menu-category-sub";
+            sub.textContent = seccion.subtitulo;
+            headerPlain.appendChild(sub);
+          }
+
+          group.appendChild(headerPlain);
+        }
+
+        const list = document.createElement("ul");
+        list.className = "menu-list";
+
+        platosFiltrados.forEach((plato) => {
+          const item = document.createElement("li");
+          item.className = "menu-dish";
+
+          const main = document.createElement("div");
+          main.className = "menu-dish-main";
+
+          const top = document.createElement("div");
+          top.className = "menu-dish-top";
+
+          const name = document.createElement("span");
+          name.className = "menu-dish-name";
+          name.textContent = plato.nombre;
+          top.appendChild(name);
+
+          if (plato.etiqueta) {
+            const tag = document.createElement("span");
+            tag.className = "menu-dish-tag";
+            tag.textContent = plato.etiqueta;
+            top.appendChild(tag);
+          }
+
+          main.appendChild(top);
+
+          if (plato.detalle) {
+            const detail = document.createElement("p");
+            detail.className = "menu-dish-detail";
+            detail.textContent = plato.detalle;
+            main.appendChild(detail);
+          }
+
+          const favBtn = document.createElement("button");
+          favBtn.type = "button";
+          const esFav = favoritos.has(plato.id);
+          favBtn.className = "menu-fav-btn" + (esFav ? " is-fav" : "");
+          favBtn.textContent = esFav ? "★" : "☆";
+          favBtn.setAttribute("aria-pressed", esFav ? "true" : "false");
+          favBtn.setAttribute(
+            "aria-label",
+            esFav ? `Quitar ${plato.nombre} de favoritos` : `Marcar ${plato.nombre} como favorito`
+          );
+
+          favBtn.addEventListener("click", () => {
+            if (favoritos.has(plato.id)) {
+              favoritos.delete(plato.id);
+            } else {
+              favoritos.add(plato.id);
+            }
+            guardarFavoritos();
+            renderTabs();
+            renderSecciones();
+          });
+
+          item.appendChild(main);
+          item.appendChild(favBtn);
+          list.appendChild(item);
+        });
+
+        group.appendChild(list);
+        fragment.appendChild(group);
       });
 
-      group.appendChild(list);
-      fragment.appendChild(group);
-    });
+      if (filtroActivo === "favoritos" && totalMostrados === 0) {
+        const empty = document.createElement("p");
+        empty.className = "menu-empty-favs";
+        empty.textContent =
+          "Todavía no has marcado ningún plato. Pulsa ☆ junto a los platos que más te apetezcan.";
+        fragment.appendChild(empty);
+      }
 
-    menuContent.appendChild(fragment);
+      sectionsContainer.appendChild(fragment);
+    }
+
+    renderTabs();
+    renderSecciones();
     sectionMenu.hidden = false;
   }
 
