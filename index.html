@@ -199,39 +199,131 @@
       <div id="momentos-grid" class="moments-grid" hidden></div>
     </section>
 
-    <!-- 6. MINIJUEGO EXTRA: MEMORIA NAVIDEÑA (visible una vez desbloqueada la web) -->
+    <!-- 6. JUEGOS DE SOBREMESA (visible una vez desbloqueada la web) -->
     <section id="section-minijuego" class="card card-ivory minigame-card" aria-labelledby="minijuego-title" hidden>
       <div class="section-heading">
         <span class="section-icon" aria-hidden="true">🎮</span>
         <div>
-          <span class="section-eyebrow">Extra desbloqueado</span>
-          <h2 id="minijuego-title" class="section-title">Memoria Navideña</h2>
+          <span class="section-eyebrow">Extra desbloqueado · Sin descargas</span>
+          <h2 id="minijuego-title" class="section-title">Juegos de Sobremesa</h2>
           <p id="minijuego-subtitle" class="section-subtitle"></p>
         </div>
       </div>
 
-      <div class="memory-stats-bar">
-        <div class="memory-stat">
-          <span class="memory-stat-label">Intentos</span>
-          <strong id="memory-moves" class="memory-stat-value">0</strong>
+      <!-- Pestañas de juegos -->
+      <div class="games-tabs" role="tablist" aria-label="Elegir juego de sobremesa">
+        <button type="button" class="game-tab is-active" role="tab" aria-selected="true" data-game-tab="gestos">
+          🎬 Gestos
+        </button>
+        <button type="button" class="game-tab" role="tab" aria-selected="false" data-game-tab="impostor">
+          🕵️ El Impostor
+        </button>
+        <button type="button" class="game-tab" role="tab" aria-selected="false" data-game-tab="memoria">
+          🧠 Memoria
+        </button>
+      </div>
+
+      <!-- JUEGO 1: ADIVINA CON GESTOS -->
+      <div id="game-panel-gestos" class="game-panel" role="tabpanel">
+        <div class="gestos-cat-row" role="group" aria-label="Categoría de gestos">
+          <button type="button" class="gestos-cat-btn is-active" data-gestos-cat="Todas">Todas</button>
+          <button type="button" class="gestos-cat-btn" data-gestos-cat="Películas">Películas</button>
+          <button type="button" class="gestos-cat-btn" data-gestos-cat="Navidad">Navidad</button>
+          <button type="button" class="gestos-cat-btn" data-gestos-cat="Acciones">Acciones</button>
         </div>
-        <div class="memory-stat">
-          <span class="memory-stat-label">Tiempo</span>
-          <strong id="memory-time" class="memory-stat-value">0s</strong>
+
+        <div class="gestos-stage">
+          <span id="gestos-cat-badge" class="gestos-cat-badge">Películas</span>
+          <p id="gestos-prompt" class="gestos-prompt">Pulsa «Sacar tarjeta» para empezar</p>
+          <div class="gestos-hud">
+            <span class="gestos-hud-pill">⏱️ <strong id="gestos-timer">60s</strong></span>
+            <span class="gestos-hud-pill">✅ Aciertos: <strong id="gestos-score">0</strong></span>
+          </div>
         </div>
-        <div class="memory-stat">
-          <span class="memory-stat-label">Récord</span>
-          <strong id="memory-best" class="memory-stat-value">—</strong>
+
+        <div class="gestos-actions">
+          <button type="button" id="btn-gestos-timer" class="btn btn-primary">
+            ⏱️ Iniciar 60s
+          </button>
+          <div class="gestos-actions-row">
+            <button type="button" id="btn-gestos-hit" class="btn btn-wood">
+              ✓ ¡Acertada!
+            </button>
+            <button type="button" id="btn-gestos-next" class="btn btn-secondary">
+              Siguiente ↻
+            </button>
+          </div>
         </div>
       </div>
 
-      <div id="memory-grid" class="memory-grid" role="grid" aria-label="Tablero de memoria navideña"></div>
+      <!-- JUEGO 2: EL IMPOSTOR (TIPO AMONG US EN PERSONA) -->
+      <div id="game-panel-impostor" class="game-panel" role="tabpanel" hidden>
+        <p class="impostor-intro">
+          Pasad el móvil uno a uno. Todos verán la <strong>misma palabra secreta</strong>… excepto el <strong>Impostor</strong>, que deberá disimular.
+        </p>
 
-      <p id="memory-status" class="memory-status" aria-live="polite"></p>
+        <div id="impostor-setup" class="impostor-box">
+          <label for="impostor-count" class="impostor-label">Número de jugadores:</label>
+          <div class="impostor-stepper">
+            <button type="button" id="btn-imp-minus" class="stepper-btn" aria-label="Menos jugadores">−</button>
+            <strong id="impostor-count" class="stepper-value">6</strong>
+            <button type="button" id="btn-imp-plus" class="stepper-btn" aria-label="Más jugadores">+</button>
+          </div>
+          <button type="button" id="btn-imp-start" class="btn btn-primary">
+            🕵️ Repartir papeles
+          </button>
+        </div>
 
-      <button type="button" id="btn-memory-reset" class="btn btn-secondary memory-reset-btn">
-        🔄 Jugar nueva partida
-      </button>
+        <div id="impostor-turn" class="impostor-box" hidden>
+          <span id="impostor-player-num" class="gestos-cat-badge">Jugador 1 de 6</span>
+          <p id="impostor-role-title" class="impostor-role-title">Pasa el móvil y pulsa para ver tu papel</p>
+          <p id="impostor-role-detail" class="impostor-role-detail" hidden></p>
+          <button type="button" id="btn-imp-reveal" class="btn btn-primary">
+            👁️ Ver mi papel
+          </button>
+          <button type="button" id="btn-imp-hide" class="btn btn-secondary" hidden>
+            🙈 Ocultar y pasar al siguiente
+          </button>
+        </div>
+
+        <div id="impostor-debate" class="impostor-box" hidden>
+          <span class="gestos-cat-badge">¡Todos listos!</span>
+          <p class="impostor-role-title">Decid una pista cada uno y votad quién es el Impostor</p>
+          <p id="impostor-reveal-result" class="impostor-reveal-result" hidden></p>
+          <button type="button" id="btn-imp-show-winner" class="btn btn-wood">
+            🔍 Revelar al Impostor
+          </button>
+          <button type="button" id="btn-imp-new" class="btn btn-secondary">
+            🔄 Nueva ronda
+          </button>
+        </div>
+      </div>
+
+      <!-- JUEGO 3: MEMORIA NAVIDEÑA -->
+      <div id="game-panel-memoria" class="game-panel" role="tabpanel" hidden>
+        <div class="memory-stats-bar">
+          <div class="memory-stat">
+            <span class="memory-stat-label">Intentos</span>
+            <strong id="memory-moves" class="memory-stat-value">0</strong>
+          </div>
+          <div class="memory-stat">
+            <span class="memory-stat-label">Tiempo</span>
+            <strong id="memory-time" class="memory-stat-value">0s</strong>
+          </div>
+          <div class="memory-stat">
+            <span class="memory-stat-label">Récord</span>
+            <strong id="memory-best" class="memory-stat-value">—</strong>
+          </div>
+        </div>
+
+        <div id="memory-grid" class="memory-grid" role="grid" aria-label="Tablero de memoria navideña"></div>
+
+        <p id="memory-status" class="memory-status" aria-live="polite"></p>
+
+        <button type="button" id="btn-memory-reset" class="btn btn-secondary memory-reset-btn">
+          🔄 Jugar nueva partida
+        </button>
+      </div>
     </section>
 
     <!-- 7. PIE DE PÁGINA -->

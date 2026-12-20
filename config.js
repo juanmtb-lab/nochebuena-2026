@@ -337,12 +337,65 @@ window.NOCHEBUENA_CONFIG = {
         respuestas: ["recuerdo", "el recuerdo", "recuerdos", "los recuerdos", "memoria", "la memoria"]
       }
     ],
-    // Minijuego extra desbloqueado tras derrotar al Grinch
+    // Juegos de sobremesa desbloqueados tras derrotar al Grinch (sin descargar apps)
     minijuego: {
       activo: true,
-      titulo: "Memoria Navideña",
-      subtitulo: "Reto extra desbloqueado tras derrotar al Grinch. ¡Encuentra las 6 parejas en el menor número de intentos!",
-      parejas: ["🥂", "🎄", "💾", "🦐", "🍰", "⭐"]
+      titulo: "Juegos de Sobremesa",
+      subtitulo: "Para jugar todos juntos desde el móvil, sin descargar nada.",
+      // 1. Memoria Navideña (parejas)
+      parejas: ["🥂", "🎄", "💾", "🦐", "🍰", "⭐"],
+      // 2. Adivina con Gestos (películas, Navidad y acciones)
+      gestos: {
+        segundosRonda: 60,
+        tarjetas: [
+          { texto: "Solo en casa", categoria: "Películas" },
+          { texto: "El Grinch", categoria: "Películas" },
+          { texto: "Love Actually", categoria: "Películas" },
+          { texto: "Frozen", categoria: "Películas" },
+          { texto: "Titanic", categoria: "Películas" },
+          { texto: "El Rey León", categoria: "Películas" },
+          { texto: "Harry Potter", categoria: "Películas" },
+          { texto: "Parque Jurásico", categoria: "Películas" },
+          { texto: "E.T. el Extraterrestre", categoria: "Películas" },
+          { texto: "Shrek", categoria: "Películas" },
+          { texto: "Piratas del Caribe", categoria: "Películas" },
+          { texto: "Regreso al Futuro", categoria: "Películas" },
+          { texto: "Indiana Jones", categoria: "Películas" },
+          { texto: "Spider-Man", categoria: "Películas" },
+          { texto: "La Bella y la Bestia", categoria: "Películas" },
+          { texto: "Montar el árbol de Navidad", categoria: "Navidad" },
+          { texto: "Comer uvas en las campanadas", categoria: "Navidad" },
+          { texto: "Abrir un regalo que no te gusta", categoria: "Navidad" },
+          { texto: "Papá Noel atascado en la chimenea", categoria: "Navidad" },
+          { texto: "Cantar villancicos con zambomba", categoria: "Navidad" },
+          { texto: "Partir turrón muy duro", categoria: "Navidad" },
+          { texto: "Hacer un muñeco de nieve", categoria: "Navidad" },
+          { texto: "Pelar gambas muy calientes", categoria: "Acciones" },
+          { texto: "Quedarse dormido en el sofá tras comer", categoria: "Acciones" },
+          { texto: "Acercar el móvil al disquete NFC", categoria: "Acciones" },
+          { texto: "Hacer una foto de grupo con temporizador", categoria: "Acciones" },
+          { texto: "Servir cava sin que se salga la espuma", categoria: "Acciones" }
+        ]
+      },
+      // 3. El Impostor (tipo Among Us en persona, pasando el móvil)
+      impostor: {
+        palabras: [
+          { palabra: "Árbol de Navidad", categoria: "Decoración" },
+          { palabra: "Turrón", categoria: "Dulces" },
+          { palabra: "Cava", categoria: "Bebidas" },
+          { palabra: "Gamba roja", categoria: "La cena" },
+          { palabra: "Disquete NFC", categoria: "El regalo" },
+          { palabra: "Papá Noel", categoria: "Personajes" },
+          { palabra: "El Grinch", categoria: "Personajes" },
+          { palabra: "Belén", categoria: "Decoración" },
+          { palabra: "Panettone", categoria: "Dulces" },
+          { palabra: "Ostras", categoria: "La cena" },
+          { palabra: "Chimenea", categoria: "En casa" },
+          { palabra: "Reyes Magos", categoria: "Personajes" },
+          { palabra: "Villancico", categoria: "Ambiente" },
+          { palabra: "Tiramisú", categoria: "Dulces" }
+        ]
+      }
     }
   },
 

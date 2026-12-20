@@ -1328,9 +1328,232 @@
       }
       memoriaInicializada = true;
 
-      $("minijuego-title").textContent = gCfg.minijuego.titulo || "Memoria Navideña";
+      $("minijuego-title").textContent = gCfg.minijuego.titulo || "Juegos de Sobremesa";
       $("minijuego-subtitle").textContent = gCfg.minijuego.subtitulo || "";
 
+      // Pestañas de Juegos de Sobremesa (Gestos / El Impostor / Memoria)
+      const tabBtns = section.querySelectorAll("[data-game-tab]");
+      const panels = {
+        gestos: $("game-panel-gestos"),
+        impostor: $("game-panel-impostor"),
+        memoria: $("game-panel-memoria")
+      };
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.gameTab;
+          tabBtns.forEach((b) => {
+            const active = b.dataset.gameTab === target;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          Object.keys(panels).forEach((key) => {
+            if (panels[key]) panels[key].hidden = key !== target;
+          });
+        });
+      });
+
+      /* ----- Juego 1: Adivina con Gestos ----- */
+      const gestosCfg = gCfg.minijuego.gestos || {};
+      const gestosDuracion = Number(gestosCfg.segundosRonda) || 60;
+      const gestosTarjetas = Array.isArray(gestosCfg.tarjetas) ? gestosCfg.tarjetas : [];
+      const gestosCatBtns = section.querySelectorAll("[data-gestos-cat]");
+      const gestosBadge = $("gestos-cat-badge");
+      const gestosPrompt = $("gestos-prompt");
+      const gestosTimerEl = $("gestos-timer");
+      const gestosScoreEl = $("gestos-score");
+      const btnGestosTimer = $("btn-gestos-timer");
+      const btnGestosHit = $("btn-gestos-hit");
+      const btnGestosNext = $("btn-gestos-next");
+
+      let gestosCat = "Todas";
+      let gestosCola = [];
+      let gestosScore = 0;
+      let gestosRestante = gestosDuracion;
+      let gestosInterval = null;
+
+      function rellenarColaGestos() {
+        const filtradas =
+          gestosCat === "Todas"
+            ? gestosTarjetas
+            : gestosTarjetas.filter((t) => t.categoria === gestosCat);
+        const copia = filtradas.slice();
+        for (let i = copia.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copia[i], copia[j]] = [copia[j], copia[i]];
+        }
+        gestosCola = copia;
+      }
+
+      function sacarTarjetaGestos() {
+        if (gestosTarjetas.length === 0) return;
+        if (gestosCola.length === 0) rellenarColaGestos();
+        const card = gestosCola.pop();
+        if (!card) return;
+        gestosBadge.textContent = card.categoria || "Gestos";
+        gestosPrompt.textContent = card.texto || "";
+      }
+
+      function pararTimerGestos() {
+        if (gestosInterval !== null) {
+          window.clearInterval(gestosInterval);
+          gestosInterval = null;
+        }
+      }
+
+      function pintarTimerGestos() {
+        gestosTimerEl.textContent = `${gestosRestante}s`;
+        const pill = gestosTimerEl.closest(".gestos-hud-pill");
+        if (pill) pill.classList.toggle("is-urgent", gestosRestante <= 10 && gestosRestante > 0);
+      }
+
+      function reiniciarRondaGestos() {
+        pararTimerGestos();
+        gestosRestante = gestosDuracion;
+        pintarTimerGestos();
+        btnGestosTimer.textContent = `⏱️ Iniciar ${gestosDuracion}s`;
+      }
+
+      gestosCatBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          gestosCat = btn.dataset.gestosCat || "Todas";
+          gestosCatBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+          gestosCola = [];
+          sacarTarjetaGestos();
+        });
+      });
+
+      btnGestosTimer.addEventListener("click", () => {
+        if (gestosInterval !== null) {
+          reiniciarRondaGestos();
+          return;
+        }
+        gestosScore = 0;
+        gestosScoreEl.textContent = "0";
+        gestosRestante = gestosDuracion;
+        pintarTimerGestos();
+        sacarTarjetaGestos();
+        btnGestosTimer.textContent = "⏹ Detener ronda";
+
+        gestosInterval = window.setInterval(() => {
+          gestosRestante--;
+          pintarTimerGestos();
+          if (gestosRestante <= 0) {
+            pararTimerGestos();
+            btnGestosTimer.textContent = `⏱️ Nueva ronda (${gestosDuracion}s)`;
+            gestosBadge.textContent = "¡Tiempo!";
+            gestosPrompt.textContent = `Ronda terminada: ${gestosScore} aciertos`;
+            if (typeof navigator.vibrate === "function") {
+              navigator.vibrate([180, 90, 180]);
+            }
+          }
+        }, 1000);
+      });
+
+      btnGestosHit.addEventListener("click", () => {
+        gestosScore++;
+        gestosScoreEl.textContent = String(gestosScore);
+        sacarTarjetaGestos();
+      });
+
+      btnGestosNext.addEventListener("click", sacarTarjetaGestos);
+      if (gestosTarjetas.length > 0) sacarTarjetaGestos();
+      pintarTimerGestos();
+
+      /* ----- Juego 2: El Impostor (tipo Among Us en persona) ----- */
+      const impPalabras = Array.isArray(gCfg.minijuego.impostor?.palabras)
+        ? gCfg.minijuego.impostor.palabras
+        : [{ palabra: "Árbol de Navidad", categoria: "Decoración" }];
+
+      const impSetup = $("impostor-setup");
+      const impTurn = $("impostor-turn");
+      const impDebate = $("impostor-debate");
+      const impCountEl = $("impostor-count");
+      const impPlayerNum = $("impostor-player-num");
+      const impRoleTitle = $("impostor-role-title");
+      const impRoleDetail = $("impostor-role-detail");
+      const btnImpReveal = $("btn-imp-reveal");
+      const btnImpHide = $("btn-imp-hide");
+      const impRevealResult = $("impostor-reveal-result");
+      const btnImpShowWinner = $("btn-imp-show-winner");
+
+      let impTotal = 6;
+      let impActual = 1;
+      let impIndiceImpostor = 1;
+      let impCartaActual = impPalabras[0];
+
+      $("btn-imp-minus").addEventListener("click", () => {
+        impTotal = Math.max(3, impTotal - 1);
+        impCountEl.textContent = String(impTotal);
+      });
+
+      $("btn-imp-plus").addEventListener("click", () => {
+        impTotal = Math.min(12, impTotal + 1);
+        impCountEl.textContent = String(impTotal);
+      });
+
+      function mostrarTurnoImpostor() {
+        impPlayerNum.textContent = `Jugador ${impActual} de ${impTotal}`;
+        impRoleTitle.classList.remove("is-impostor");
+        impRoleTitle.textContent = "Pasa el móvil y pulsa para ver tu papel";
+        impRoleDetail.hidden = true;
+        btnImpReveal.hidden = false;
+        btnImpHide.hidden = true;
+      }
+
+      $("btn-imp-start").addEventListener("click", () => {
+        impActual = 1;
+        impIndiceImpostor = Math.floor(Math.random() * impTotal) + 1;
+        impCartaActual = impPalabras[Math.floor(Math.random() * impPalabras.length)];
+        impSetup.hidden = true;
+        impDebate.hidden = true;
+        impTurn.hidden = false;
+        mostrarTurnoImpostor();
+      });
+
+      btnImpReveal.addEventListener("click", () => {
+        const esImpostor = impActual === impIndiceImpostor;
+        if (esImpostor) {
+          impRoleTitle.classList.add("is-impostor");
+          impRoleTitle.textContent = "🕵️ ¡Eres el IMPOSTOR!";
+          impRoleDetail.textContent = `Disimula sin que te descubran. Pista de categoría: ${impCartaActual.categoria}`;
+        } else {
+          impRoleTitle.classList.remove("is-impostor");
+          impRoleTitle.textContent = `Palabra: ${impCartaActual.palabra}`;
+          impRoleDetail.textContent = `Categoría: ${impCartaActual.categoria}. Da una pista sutil sin regalarla.`;
+        }
+        impRoleDetail.hidden = false;
+        btnImpReveal.hidden = true;
+        btnImpHide.textContent =
+          impActual < impTotal ? "🙈 Ocultar y pasar al siguiente" : "🙈 Ocultar y empezar debate";
+        btnImpHide.hidden = false;
+      });
+
+      btnImpHide.addEventListener("click", () => {
+        if (impActual < impTotal) {
+          impActual++;
+          mostrarTurnoImpostor();
+        } else {
+          impTurn.hidden = true;
+          impDebate.hidden = false;
+          impRevealResult.hidden = true;
+          btnImpShowWinner.hidden = false;
+        }
+      });
+
+      btnImpShowWinner.addEventListener("click", () => {
+        impRevealResult.textContent = `El Impostor era el Jugador ${impIndiceImpostor}. La palabra secreta era «${impCartaActual.palabra}».`;
+        impRevealResult.hidden = false;
+        btnImpShowWinner.hidden = true;
+      });
+
+      $("btn-imp-new").addEventListener("click", () => {
+        impDebate.hidden = true;
+        impTurn.hidden = true;
+        impSetup.hidden = false;
+      });
+
+      /* ----- Juego 3: Memoria Navideña ----- */
       const iconos =
         Array.isArray(gCfg.minijuego.parejas) && gCfg.minijuego.parejas.length >= 4
           ? gCfg.minijuego.parejas.slice(0, 6)
