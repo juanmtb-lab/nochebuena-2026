@@ -286,47 +286,55 @@ window.NOCHEBUENA_CONFIG = {
     imagenTravieso: "assets/img/grinch-travieso.jpg",
     imagenDerrotado: "assets/img/grinch-derrotado.jpg",
     tituloLock: "El Robo del Grinch",
-    subtituloLock: "¡He escondido Nochebuena 2026 bajo 4 candados!",
-    introLock: "Si queréis recuperar las fotos, la carta y la música, tendréis que resolver estos 4 acertijos en familia.",
-    mensajeBienvenidaPrimera: "¡Vaya, vaya! ¿Otro humano con un disquete mágico? Esta noche me he apoderado de Nochebuena 2026. Dime cómo te llamas (opcional) y demuestra si tu familia puede derrotarme.",
-    mensajeBienvenidaRepetida: "¡Otra vez por aquí{nombre}! Parece que os cuesta vencerme… ¡Solo quedan {restantes} candados para recuperar vuestra cena!",
+    subtituloLock: "¡He escondido Nochebuena 2026 bajo 5 candados!",
+    introLock: "Si queréis recuperar las fotos, la carta y la música, tendréis que descifrar estos 5 acertijos navideños en familia.",
+    mensajeBienvenidaPrimera: "¡Vaya, vaya! ¿Otro humano con un disquete mágico? Esta noche me he apoderado de Nochebuena 2026. Dime cómo te llamas (opcional) y demuestra si tu familia puede descifrar mis 5 enigmas.",
+    mensajeBienvenidaRepetida: "¡Otra vez por aquí{nombre}! Parece que mis enigmas os hacen pensar… ¡Solo quedan {restantes} candados para recuperar vuestra cena!",
     mensajeVictoriaPrimera: "¡Argh! ¡Me habéis ganado esta vez! Habéis trabajado en equipo y mi corazón ha crecido tres tallas. ¡Que disfrutéis de Nochebuena 2026 y de mi minijuego secreto!",
     mensajeVictoriaRepetida: "¡Hola de nuevo{nombre}! Esta noche ya me derrotasteis… ¡Pasadlo en grande, subid muchas fotos y probad a batir el récord de Memoria Navideña!",
     // Nota: en modo "recuerdo" (día 25), no vuelve a bloquear la web automáticamente
     bloquearEnRecuerdo: false,
-    // 4 acertijos familiares para desbloquear la web (fáciles, divertidos y con pista)
+    // 5 acertijos navideños más ingeniosos para resolver en familia
     acertijos: [
       {
-        id: "candado-brindis",
-        titulo: "Candado 1 · El Brindis",
-        icono: "🥂",
-        pregunta: "No tiene patas ni camina, pero en la mesa sube la alegría y hace burbujas en la copa para brindar por el 2026.",
-        pista: "Está frío en la sección de bebidas y siempre suena ¡chin-chin!",
-        respuestas: ["cava", "el cava", "champan", "champán", "champagne", "espumoso", "vino espumoso"]
+        id: "candado-noche",
+        titulo: "Candado 1 · El Secreto del Tiempo",
+        icono: "⏳",
+        pregunta: "Nací antes de que el año termine, pero solo existo mientras la noche se vuelve larga y la mesa se llena. Me nombran como una promesa amable aunque nadie pueda verme de día. Si me pronuncias bien, abro el recuerdo de cada diciembre.",
+        pista: "No soy un objeto, sino la noche que reúne a la familia cada 24 de diciembre.",
+        respuestas: ["nochebuena", "la nochebuena", "noche buena"]
       },
       {
-        id: "candado-llavero",
-        titulo: "Candado 2 · El Llavero",
-        icono: "💾",
-        pregunta: "Antes guardaba archivos en los años 90; hoy cabe en la palma de tu mano, es de colores y te ha traído hasta esta web.",
-        pista: "Lo acabas de acercar a tu móvil hace unos segundos.",
-        respuestas: ["disquete", "el disquete", "diskette", "floppy", "floppy disk", "llavero", "nfc", "disquete nfc"]
+        id: "candado-guia",
+        titulo: "Candado 2 · La Guía Silenciosa",
+        icono: "🧭",
+        pregunta: "No tengo mapa ni brújula, tampoco hablo ni doy órdenes, pero viajé con tres sabios sin perder el rumbo. Solo brillo cuando todos miran hacia arriba y la oscuridad parece más grande.",
+        pista: "Suele coronar lo más alto del árbol de Navidad.",
+        respuestas: ["estrella", "la estrella", "estrella de belen", "la estrella de belen", "estrella belen"]
       },
       {
-        id: "candado-dulce",
-        titulo: "Candado 3 · La Hora Dulce",
-        icono: "🍰",
-        pregunta: "Es italiano, alto y esponjoso, lleva fruta o chocolate y en Navidad nunca falta junto al tiramisú.",
-        pista: "Empieza por 'P' y viene en una caja muy navideña.",
-        respuestas: ["panettone", "el panettone", "panetone", "panetón", "paneton"]
+        id: "candado-voz",
+        titulo: "Candado 3 · La Voz de la Fiesta",
+        icono: "🔔",
+        pregunta: "Tengo lengua pero nunca pruebo la cena; vivo colgada y solo canto cuando alguien me sacude. Cuando mi eco se mezcla con la nieve y el brindis, hasta el Grinch sabe que llegó diciembre.",
+        pista: "Acompaña a muchos villancicos y suele adornarse con un lazo rojo.",
+        respuestas: ["campana", "la campana", "campanas", "las campanas", "cascabel", "cascabeles"]
       },
       {
-        id: "candado-mar",
-        titulo: "Candado 4 · El Rey de la Mesa",
-        icono: "🦐",
-        pregunta: "Soy rojo como el gorro de Papá Noel, vengo del mar y paso por la plancha con un toque de sal.",
-        pista: "Se pela con los dedos y es la estrella de los aperitivos.",
-        respuestas: ["gamba", "gambas", "gamba roja", "la gamba", "la gamba roja", "gambas rojas"]
+        id: "candado-visitante",
+        titulo: "Candado 4 · El Visitante Efímero",
+        icono: "❄️",
+        pregunta: "Llego del cielo sin alas y caigo sin hacer ruido. Nunca repito dos veces el mismo vestido, soy blanco como la mesa de fiesta y desaparezco en cuanto me prestas tu calor.",
+        pista: "Mira caer el fondo de esta misma pantalla…",
+        respuestas: ["copo de nieve", "copo", "un copo de nieve", "copos de nieve", "nieve", "la nieve"]
+      },
+      {
+        id: "candado-truco",
+        titulo: "Candado 5 · El Último Truco del Grinch",
+        icono: "🗝️",
+        pregunta: "No tengo llave ni forma, pero esta noche me lleváis en el bolsillo dentro de un disquete. Cuando alguien vuelve a abrirme tiempo después, devuelvo intacto lo que ya no puede repetirse.",
+        pista: "Es justo lo que venimos a crear esta noche… y lo que veréis al volver el día 25.",
+        respuestas: ["recuerdo", "el recuerdo", "recuerdos", "los recuerdos", "memoria", "la memoria"]
       }
     ],
     // Minijuego extra desbloqueado tras derrotar al Grinch
