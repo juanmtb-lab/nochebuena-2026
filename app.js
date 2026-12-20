@@ -27,7 +27,16 @@
 
   const modoActual = resolverModo();
   const esRecuerdo = modoActual === "recuerdo";
+  const urlParams = new URLSearchParams(window.location.search);
+  const modoPrueba = urlParams.get("prueba") === "1";
   document.documentElement.dataset.modo = modoActual;
+  if (modoPrueba) {
+    document.documentElement.dataset.prueba = "1";
+    const bannerPrueba = document.createElement("div");
+    bannerPrueba.className = "test-mode-banner";
+    bannerPrueba.textContent = "🧪 Modo prueba (cero rastros) — nada se guarda en tu móvil ni en Google Sheets";
+    document.body.prepend(bannerPrueba);
+  }
 
   const $ = (id) => document.getElementById(id);
 
@@ -140,13 +149,14 @@
 
     const votacionesActivas = cfg.menu.votaciones?.activas !== false;
     const apiUrl = (cfg.menu.votaciones?.urlApi || "").trim();
-    const modoRemoto = votacionesActivas && apiUrl.length > 0;
+    const modoRemoto = !modoPrueba && votacionesActivas && apiUrl.length > 0;
 
     const VOTES_STORAGE_KEY = "nochebuena2026_votos_v1";
     const VOTER_ID_KEY = "nochebuena2026_voter_id";
 
     // Identificador anónimo por dispositivo para actualizar el voto sin duplicarlo
     function obtenerVoterId() {
+      if (modoPrueba) return "v-prueba-local";
       try {
         let id = window.localStorage.getItem(VOTER_ID_KEY);
         if (!id) {
@@ -168,19 +178,22 @@
     let statsRemotas = {}; // { dishId: { avg: 4.8, count: 6 } }
     let cargandoRemoto = false;
 
-    try {
-      const guardados = JSON.parse(window.localStorage.getItem(VOTES_STORAGE_KEY) || "{}");
-      if (guardados && typeof guardados === "object") {
-        Object.keys(guardados).forEach((k) => {
-          const val = Number(guardados[k]);
-          if (val >= 1 && val <= 5) misVotos[k] = val;
-        });
+    if (!modoPrueba) {
+      try {
+        const guardados = JSON.parse(window.localStorage.getItem(VOTES_STORAGE_KEY) || "{}");
+        if (guardados && typeof guardados === "object") {
+          Object.keys(guardados).forEach((k) => {
+            const val = Number(guardados[k]);
+            if (val >= 1 && val <= 5) misVotos[k] = val;
+          });
+        }
+      } catch (_) {
+        // Ignora si el navegador bloquea localStorage
       }
-    } catch (_) {
-      // Ignora si el navegador bloquea localStorage
     }
 
     function guardarMisVotos() {
+      if (modoPrueba) return;
       try {
         window.localStorage.setItem(VOTES_STORAGE_KEY, JSON.stringify(misVotos));
       } catch (_) {
@@ -920,7 +933,7 @@
     const modalCta = $("grinch-modal-cta");
 
     const apiUrl = (cfg.menu?.votaciones?.urlApi || "").trim();
-    const modoApi = apiUrl.length > 0;
+    const modoApi = !modoPrueba && apiUrl.length > 0;
     const acertijos = Array.isArray(gCfg.acertijos) ? gCfg.acertijos : [];
     const totalAcertijos = acertijos.length;
 
@@ -938,6 +951,7 @@
     const KEY_MEM_BEST = "nochebuena2026_memoria_best";
 
     function leerStorage(key, fallback) {
+      if (modoPrueba) return fallback;
       try {
         const val = window.localStorage.getItem(key);
         return val === null ? fallback : val;
@@ -947,6 +961,7 @@
     }
 
     function escribirStorage(key, value) {
+      if (modoPrueba) return;
       try {
         window.localStorage.setItem(key, value);
       } catch (_) {
