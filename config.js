@@ -71,7 +71,7 @@ window.NOCHEBUENA_CONFIG = {
        * Pega aquí la URL de tu Google Apps Script (ver google-apps-script/votaciones.gs).
        * Si se deja vacío (""), funciona igualmente en local para probar en tu móvil.
        */
-      urlApi: ""
+      urlApi: "https://script.google.com/macros/s/AKfycbzbxzxSBLP4kzZQOrdZ9lSUJfdxnaXgjZ-3vo0LBdM5xD62lehQ6Y5D2X4fOyThAUnj3Q/exec"
     },
     secciones: [
       {
