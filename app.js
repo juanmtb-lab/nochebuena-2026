@@ -901,5 +901,644 @@
     reanudar();
   }
 
+  /* --------------------------------------------------------------------------
+     7. EL ROBO DEL GRINCH (VISITAS, POP-UP, BLOQUEO, CONFETI Y MEMORIA)
+     -------------------------------------------------------------------------- */
+  function iniciarExperienciaGrinch() {
+    const gCfg = cfg.grinch;
+    if (!gCfg || !gCfg.activo) return;
+
+    const mainPage = $("main-page");
+    const lockScreen = $("grinch-lock-screen");
+    const modal = $("grinch-modal");
+    const modalImg = $("grinch-modal-img");
+    const modalBadge = $("grinch-modal-badge");
+    const modalTitle = $("grinch-modal-title");
+    const modalText = $("grinch-modal-text");
+    const nameWrap = $("grinch-name-wrap");
+    const nameInput = $("grinch-name-input");
+    const modalCta = $("grinch-modal-cta");
+
+    const apiUrl = (cfg.menu?.votaciones?.urlApi || "").trim();
+    const modoApi = apiUrl.length > 0;
+    const acertijos = Array.isArray(gCfg.acertijos) ? gCfg.acertijos : [];
+    const totalAcertijos = acertijos.length;
+
+    const params = new URLSearchParams(window.location.search);
+    const forzarDesbloqueo = params.get("desbloquear") === "1";
+    const bloquearSegunModo =
+      Boolean(gCfg.bloquearWebHastaDerrotar) &&
+      (!esRecuerdo || gCfg.bloquearEnRecuerdo === true) &&
+      !forzarDesbloqueo;
+
+    const KEY_VISITAS = "nochebuena2026_visitas";
+    const KEY_NOMBRE = "nochebuena2026_nombre";
+    const KEY_RESUELTOS = "nochebuena2026_grinch_resueltos";
+    const KEY_VOTER_ID = "nochebuena2026_voter_id";
+    const KEY_MEM_BEST = "nochebuena2026_memoria_best";
+
+    function leerStorage(key, fallback) {
+      try {
+        const val = window.localStorage.getItem(key);
+        return val === null ? fallback : val;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function escribirStorage(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (_) {
+        // Ignora en modo privado estricto
+      }
+    }
+
+    let voterId = leerStorage(KEY_VOTER_ID, "");
+    if (!voterId) {
+      voterId = "v-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+      escribirStorage(KEY_VOTER_ID, voterId);
+    }
+
+    const visitasPrevias = Number(leerStorage(KEY_VISITAS, "0")) || 0;
+    const numeroVisita = visitasPrevias + 1;
+    const esPrimeraVisita = visitasPrevias === 0;
+    escribirStorage(KEY_VISITAS, String(numeroVisita));
+
+    let nombreJugador = leerStorage(KEY_NOMBRE, "").trim();
+    let resueltos = {}; // { riddleId: { solvedBy, timestamp } }
+    let apiSoportaJuego = false;
+    let yaCelebrado = false;
+
+    try {
+      const guardados = JSON.parse(leerStorage(KEY_RESUELTOS, "{}"));
+      if (guardados && typeof guardados === "object") resueltos = guardados;
+    } catch (_) {
+      resueltos = {};
+    }
+
+    let mejorMemoriaLocal = null;
+    try {
+      const bm = JSON.parse(leerStorage(KEY_MEM_BEST, "null"));
+      if (bm && bm.moves > 0) mejorMemoriaLocal = bm;
+    } catch (_) {
+      mejorMemoriaLocal = null;
+    }
+    let mejorMemoriaRemota = null;
+
+    function guardarResueltos() {
+      escribirStorage(KEY_RESUELTOS, JSON.stringify(resueltos));
+    }
+
+    function normalizarTexto(txt) {
+      return String(txt || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function contarResueltos() {
+      return acertijos.filter((a) => Boolean(resueltos[a.id])).length;
+    }
+
+    function estaDerrotado() {
+      if (totalAcertijos === 0) return true;
+      return contarResueltos() >= totalAcertijos;
+    }
+
+    function nombreParaSaludo() {
+      return nombreJugador ? `, ${nombreJugador}` : "";
+    }
+
+    function abrirModal(opciones) {
+      modalImg.src = opciones.imagen;
+      modalBadge.textContent = opciones.badge;
+      modalTitle.textContent = opciones.titulo;
+      modalText.textContent = opciones.texto;
+      modalCta.textContent = opciones.cta;
+
+      nameWrap.hidden = !opciones.pedirNombre;
+      if (opciones.pedirNombre) {
+        nameInput.value = nombreJugador;
+      }
+
+      modalCta.onclick = () => {
+        if (opciones.pedirNombre) {
+          const limpio = nameInput.value.trim().slice(0, 28);
+          if (limpio) {
+            nombreJugador = limpio;
+            escribirStorage(KEY_NOMBRE, nombreJugador);
+            actualizarEtiquetaJugador();
+          }
+        }
+        if (typeof modal.close === "function" && modal.open) {
+          modal.close();
+        } else {
+          modal.removeAttribute("open");
+        }
+        if (typeof opciones.onClose === "function") opciones.onClose();
+      };
+
+      if (typeof modal.showModal === "function") {
+        if (!modal.open) modal.showModal();
+      } else {
+        modal.setAttribute("open", "");
+      }
+    }
+
+    function lanzarConfeti() {
+      const canvas = $("confetti-canvas");
+      if (!canvas) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const colores = ["#D1AF64", "#F0E1BA", "#FAF7F2", "#8A6240", "#2A7B57", "#C84B31"];
+      const piezas = Array.from({ length: 90 }, () => ({
+        x: w * 0.5 + (Math.random() - 0.5) * w * 0.45,
+        y: h * 0.25 + (Math.random() - 0.5) * 60,
+        vx: (Math.random() - 0.5) * 9,
+        vy: -5 - Math.random() * 6,
+        size: 5 + Math.random() * 6,
+        color: colores[Math.floor(Math.random() * colores.length)],
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25
+      }));
+
+      let frames = 0;
+      function anim() {
+        frames++;
+        ctx.clearRect(0, 0, w, h);
+        piezas.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = Math.max(0, 1 - frames / 150);
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+
+        if (frames < 155) {
+          window.requestAnimationFrame(anim);
+        } else {
+          ctx.clearRect(0, 0, w, h);
+        }
+      }
+      window.requestAnimationFrame(anim);
+    }
+
+    function actualizarEtiquetaJugador() {
+      const label = $("lock-player-label");
+      if (!label) return;
+      label.textContent = nombreJugador ? `Jugando como ${nombreJugador}` : "Equipo familiar";
+    }
+
+    function aplicarEstadoVisibilidad(celebrarSiAcabaDeGanar) {
+      const derrotado = estaDerrotado();
+      const debeBloquear = bloquearSegunModo && !derrotado;
+
+      lockScreen.hidden = !debeBloquear;
+      mainPage.hidden = debeBloquear;
+
+      if (derrotado && celebrarSiAcabaDeGanar && !yaCelebrado) {
+        yaCelebrado = true;
+        lanzarConfeti();
+        abrirModal({
+          imagen: gCfg.imagenDerrotado || "assets/img/grinch-derrotado.jpg",
+          badge: "¡Victoria familiar!",
+          titulo: "¡Habéis derrotado al Grinch!",
+          texto: gCfg.mensajeVictoriaPrimera,
+          cta: "🎉 Entrar a Nochebuena 2026",
+          pedirNombre: false
+        });
+      }
+
+      if (!debeBloquear && gCfg.minijuego?.activo) {
+        iniciarMinijuegoMemoria();
+      }
+    }
+
+    function renderLockScreen() {
+      $("lock-title").textContent = gCfg.tituloLock || "El Robo del Grinch";
+      $("lock-subtitle").textContent = gCfg.subtituloLock || "";
+      $("lock-intro").textContent = gCfg.introLock || "";
+      $("lock-grinch-img").src = gCfg.imagenTravieso || "assets/img/grinch-travieso.jpg";
+      actualizarEtiquetaJugador();
+
+      const hechos = contarResueltos();
+      const pct = totalAcertijos > 0 ? Math.round((hechos / totalAcertijos) * 100) : 100;
+      $("lock-progress-count").textContent = `${hechos} / ${totalAcertijos} candados`;
+      $("lock-progress-fill").style.width = `${pct}%`;
+
+      $("lock-sync-note").textContent = apiSoportaJuego
+        ? "Progreso compartido en directo entre todos los móviles de la familia."
+        : "Cada candado que rompáis abre paso a la web de Nochebuena 2026.";
+
+      const list = $("riddles-list");
+      list.textContent = "";
+
+      acertijos.forEach((a) => {
+        const info = resueltos[a.id];
+        const card = document.createElement("article");
+        card.className = "riddle-card" + (info ? " is-solved" : "");
+
+        const head = document.createElement("div");
+        head.className = "riddle-head";
+
+        const title = document.createElement("h2");
+        title.className = "riddle-title";
+        title.textContent = `${a.icono || "🔒"} ${a.titulo}`;
+        head.appendChild(title);
+
+        const badge = document.createElement("span");
+        badge.className = "riddle-badge";
+        badge.textContent = info ? "✓ Roto" : "🔒 Cerrado";
+        head.appendChild(badge);
+        card.appendChild(head);
+
+        const q = document.createElement("p");
+        q.className = "riddle-question";
+        q.textContent = a.pregunta;
+        card.appendChild(q);
+
+        if (info) {
+          const meta = document.createElement("p");
+          meta.className = "riddle-solved-meta";
+          meta.textContent = `Resuelto por ${info.solvedBy || "la familia"}`;
+          card.appendChild(meta);
+        } else {
+          const hintText = document.createElement("p");
+          hintText.className = "riddle-hint-text";
+          hintText.textContent = `💡 Pista: ${a.pista || ""}`;
+          hintText.hidden = true;
+
+          const form = document.createElement("form");
+          form.className = "riddle-form";
+
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = "riddle-input";
+          input.placeholder = "Escribe la respuesta...";
+          input.setAttribute("aria-label", `Respuesta para ${a.titulo}`);
+          form.appendChild(input);
+
+          const submit = document.createElement("button");
+          submit.type = "submit";
+          submit.className = "riddle-submit";
+          submit.textContent = "Probar";
+          form.appendChild(submit);
+
+          const tools = document.createElement("div");
+          tools.className = "riddle-tools";
+
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button";
+          hintBtn.className = "riddle-hint-btn";
+          hintBtn.textContent = "Ver pista";
+          hintBtn.addEventListener("click", () => {
+            hintText.hidden = !hintText.hidden;
+            hintBtn.textContent = hintText.hidden ? "Ver pista" : "Ocultar pista";
+          });
+          tools.appendChild(hintBtn);
+
+          const feedback = document.createElement("span");
+          feedback.className = "riddle-feedback";
+          tools.appendChild(feedback);
+
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const intento = normalizarTexto(input.value);
+            if (!intento) {
+              feedback.textContent = "Escribe una respuesta primero";
+              return;
+            }
+            const validas = (a.respuestas || []).map(normalizarTexto);
+            if (validas.includes(intento)) {
+              const autor = nombreJugador || "Un familiar";
+              resueltos[a.id] = { solvedBy: autor, timestamp: new Date().toISOString() };
+              guardarResueltos();
+              enviarCandadoRemoto(a.id, autor);
+              renderLockScreen();
+              aplicarEstadoVisibilidad(estaDerrotado());
+            } else {
+              feedback.textContent = "¡Jeje, casi! Prueba otra vez";
+            }
+          });
+
+          card.appendChild(form);
+          card.appendChild(hintText);
+          card.appendChild(tools);
+        }
+
+        list.appendChild(card);
+      });
+    }
+
+    async function enviarCandadoRemoto(riddleId, playerName) {
+      if (!modoApi) return;
+      try {
+        const res = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "solveRiddle",
+            riddleId,
+            playerName,
+            voterId
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok && data.game && data.game.solved) {
+          apiSoportaJuego = true;
+          resueltos = { ...resueltos, ...data.game.solved };
+          guardarResueltos();
+          renderLockScreen();
+          aplicarEstadoVisibilidad(false);
+        }
+      } catch (err) {
+        console.warn("No se pudo sincronizar el candado:", err);
+      }
+    }
+
+    async function sincronizarEstadoRemoto() {
+      if (!modoApi) return;
+      try {
+        const res = await fetch(apiUrl, { method: "GET" });
+        const data = await res.json();
+        if (data && data.ok) {
+          if (data.game && data.game.solved) {
+            apiSoportaJuego = true;
+            const antes = estaDerrotado();
+            resueltos = { ...resueltos, ...data.game.solved };
+            guardarResueltos();
+            renderLockScreen();
+            aplicarEstadoVisibilidad(!antes && estaDerrotado());
+          }
+          if (data.minigame && data.minigame.best) {
+            mejorMemoriaRemota = data.minigame.best;
+            actualizarTextoMejorMemoria();
+          }
+        }
+      } catch (err) {
+        console.warn("No se pudo leer el progreso compartido:", err);
+      }
+    }
+
+    /* ----- Minijuego extra: Memoria Navideña ----- */
+    let memoriaInicializada = false;
+
+    function actualizarTextoMejorMemoria() {
+      const el = $("memory-best");
+      if (!el) return;
+      const best = mejorMemoriaRemota || mejorMemoriaLocal;
+      if (best && best.moves > 0) {
+        el.textContent = `${best.moves} int.`;
+        el.title = best.playerName
+          ? `Récord de ${best.playerName}: ${best.moves} intentos en ${best.seconds}s`
+          : `${best.moves} intentos en ${best.seconds}s`;
+      } else {
+        el.textContent = "—";
+      }
+    }
+
+    function iniciarMinijuegoMemoria() {
+      const section = $("section-minijuego");
+      if (!section) return;
+      section.hidden = false;
+
+      if (memoriaInicializada) {
+        actualizarTextoMejorMemoria();
+        return;
+      }
+      memoriaInicializada = true;
+
+      $("minijuego-title").textContent = gCfg.minijuego.titulo || "Memoria Navideña";
+      $("minijuego-subtitle").textContent = gCfg.minijuego.subtitulo || "";
+
+      const iconos =
+        Array.isArray(gCfg.minijuego.parejas) && gCfg.minijuego.parejas.length >= 4
+          ? gCfg.minijuego.parejas.slice(0, 6)
+          : ["🥂", "🎄", "💾", "🦐", "🍰", "⭐"];
+
+      const grid = $("memory-grid");
+      const movesEl = $("memory-moves");
+      const timeEl = $("memory-time");
+      const statusEl = $("memory-status");
+      const resetBtn = $("btn-memory-reset");
+
+      let mazo = [];
+      let volteadas = [];
+      let emparejadas = 0;
+      let movimientos = 0;
+      let segundos = 0;
+      let timerId = null;
+      let bloqueado = false;
+
+      function barajar(arr) {
+        const copia = arr.slice();
+        for (let i = copia.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copia[i], copia[j]] = [copia[j], copia[i]];
+        }
+        return copia;
+      }
+
+      function detenerTimer() {
+        if (timerId !== null) {
+          window.clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function iniciarTimerSiFalta() {
+        if (timerId !== null) return;
+        timerId = window.setInterval(() => {
+          segundos++;
+          timeEl.textContent = `${segundos}s`;
+        }, 1000);
+      }
+
+      async function guardarPartida(moves, secs) {
+        const localMejor = mejorMemoriaLocal;
+        if (!localMejor || moves < localMejor.moves || (moves === localMejor.moves && secs < localMejor.seconds)) {
+          mejorMemoriaLocal = { playerName: nombreJugador || "Tú", moves, seconds: secs };
+          escribirStorage(KEY_MEM_BEST, JSON.stringify(mejorMemoriaLocal));
+          actualizarTextoMejorMemoria();
+        }
+
+        if (!modoApi) return;
+        try {
+          const res = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "saveMemory",
+              playerName: nombreJugador || "Familia",
+              voterId,
+              moves,
+              seconds: secs
+            })
+          });
+          const data = await res.json();
+          if (data && data.ok && data.minigame && data.minigame.best) {
+            mejorMemoriaRemota = data.minigame.best;
+            actualizarTextoMejorMemoria();
+          }
+        } catch (_) {
+          // Ignora silenciosamente si el script aún no se ha actualizado
+        }
+      }
+
+      function crearPartida() {
+        detenerTimer();
+        mazo = barajar([...iconos, ...iconos]);
+        volteadas = [];
+        emparejadas = 0;
+        movimientos = 0;
+        segundos = 0;
+        bloqueado = false;
+
+        movesEl.textContent = "0";
+        timeEl.textContent = "0s";
+        statusEl.textContent = "";
+        actualizarTextoMejorMemoria();
+        grid.textContent = "";
+
+        mazo.forEach((icono, idx) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "memory-card";
+          card.textContent = "★";
+          card.dataset.index = String(idx);
+          card.dataset.icon = icono;
+          card.setAttribute("aria-label", `Carta ${idx + 1}`);
+
+          card.addEventListener("click", () => {
+            if (bloqueado || card.classList.contains("is-flipped") || card.classList.contains("is-matched")) {
+              return;
+            }
+            iniciarTimerSiFalta();
+            card.classList.add("is-flipped");
+            card.textContent = icono;
+            volteadas.push(card);
+
+            if (volteadas.length === 2) {
+              movimientos++;
+              movesEl.textContent = String(movimientos);
+              const [c1, c2] = volteadas;
+
+              if (c1.dataset.icon === c2.dataset.icon) {
+                c1.classList.add("is-matched");
+                c2.classList.add("is-matched");
+                volteadas = [];
+                emparejadas++;
+
+                if (emparejadas === iconos.length) {
+                  detenerTimer();
+                  statusEl.textContent = `¡Genial${nombreParaSaludo()}! Completado en ${movimientos} intentos y ${segundos}s.`;
+                  guardarPartida(movimientos, segundos);
+                  lanzarConfeti();
+                }
+              } else {
+                bloqueado = true;
+                window.setTimeout(() => {
+                  c1.classList.remove("is-flipped");
+                  c2.classList.remove("is-flipped");
+                  c1.textContent = "★";
+                  c2.textContent = "★";
+                  volteadas = [];
+                  bloqueado = false;
+                }, 650);
+              }
+            }
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      resetBtn.addEventListener("click", crearPartida);
+      crearPartida();
+    }
+
+    // Permitir cambiar el nombre desde la pantalla de bloqueo
+    const btnChangePlayer = $("btn-change-player");
+    if (btnChangePlayer) {
+      btnChangePlayer.addEventListener("click", () => {
+        abrirModal({
+          imagen: gCfg.imagenTravieso || "assets/img/grinch-travieso.jpg",
+          badge: "Identificación",
+          titulo: "¿Cómo te llamo?",
+          texto: "Así podré saludarte por tu nombre cuando vuelvas y apuntar qué candados rompes.",
+          cta: "Guardar nombre",
+          pedirNombre: true
+        });
+      });
+    }
+
+    // Arranque inicial: render + visibilidad + pop-up según 1.ª visita o repetida
+    renderLockScreen();
+    aplicarEstadoVisibilidad(false);
+
+    const derrotadoAhora = estaDerrotado();
+    const restantes = Math.max(0, totalAcertijos - contarResueltos());
+
+    if (!forzarDesbloqueo) {
+      if (!derrotadoAhora && bloquearSegunModo) {
+        abrirModal({
+          imagen: gCfg.imagenTravieso || "assets/img/grinch-travieso.jpg",
+          badge: esPrimeraVisita ? "Primera visita" : `Visita n.º ${numeroVisita}`,
+          titulo: esPrimeraVisita
+            ? "¡Alto ahí! He bloqueado la cena"
+            : `¡Otra vez por aquí${nombreParaSaludo()}!`,
+          texto: esPrimeraVisita
+            ? gCfg.mensajeBienvenidaPrimera
+            : gCfg.mensajeBienvenidaRepetida
+                .replace("{nombre}", nombreParaSaludo())
+                .replace("{restantes}", String(restantes)),
+          cta: esPrimeraVisita ? "¡Aceptar el reto!" : "Seguir rompiendo candados",
+          pedirNombre: esPrimeraVisita || !nombreJugador
+        });
+      } else if (esPrimeraVisita) {
+        abrirModal({
+          imagen: gCfg.imagenDerrotado || "assets/img/grinch-derrotado.jpg",
+          badge: "Primera visita",
+          titulo: "¡Bienvenido a Nochebuena 2026!",
+          texto: gCfg.mensajeVictoriaPrimera,
+          cta: "Entrar a la web",
+          pedirNombre: true
+        });
+      } else {
+        abrirModal({
+          imagen: gCfg.imagenDerrotado || "assets/img/grinch-derrotado.jpg",
+          badge: `Visita n.º ${numeroVisita}`,
+          titulo: `¡Hola de nuevo${nombreParaSaludo()}!`,
+          texto: gCfg.mensajeVictoriaRepetida.replace("{nombre}", nombreParaSaludo()),
+          cta: "Continuar",
+          pedirNombre: false
+        });
+      }
+    }
+
+    sincronizarEstadoRemoto();
+  }
+
   iniciarNieve();
+  iniciarExperienciaGrinch();
 })();

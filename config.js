@@ -279,7 +279,66 @@ window.NOCHEBUENA_CONFIG = {
     ]
   },
 
-  // 6. Pie de página
+  // 6. El robo del Grinch (Pop-up de bienvenida + Reto colaborativo + Minijuego)
+  grinch: {
+    activo: true,                  // Cambia a false si quieres desactivar el juego y el bloqueo
+    bloquearWebHastaDerrotar: true,// Bloquea el contenido de la web hasta romper todos los candados
+    imagenTravieso: "assets/img/grinch-travieso.jpg",
+    imagenDerrotado: "assets/img/grinch-derrotado.jpg",
+    tituloLock: "El Robo del Grinch",
+    subtituloLock: "¡He escondido Nochebuena 2026 bajo 4 candados!",
+    introLock: "Si queréis recuperar las fotos, la carta y la música, tendréis que resolver estos 4 acertijos en familia.",
+    mensajeBienvenidaPrimera: "¡Vaya, vaya! ¿Otro humano con un disquete mágico? Esta noche me he apoderado de Nochebuena 2026. Dime cómo te llamas (opcional) y demuestra si tu familia puede derrotarme.",
+    mensajeBienvenidaRepetida: "¡Otra vez por aquí{nombre}! Parece que os cuesta vencerme… ¡Solo quedan {restantes} candados para recuperar vuestra cena!",
+    mensajeVictoriaPrimera: "¡Argh! ¡Me habéis ganado esta vez! Habéis trabajado en equipo y mi corazón ha crecido tres tallas. ¡Que disfrutéis de Nochebuena 2026 y de mi minijuego secreto!",
+    mensajeVictoriaRepetida: "¡Hola de nuevo{nombre}! Esta noche ya me derrotasteis… ¡Pasadlo en grande, subid muchas fotos y probad a batir el récord de Memoria Navideña!",
+    // Nota: en modo "recuerdo" (día 25), no vuelve a bloquear la web automáticamente
+    bloquearEnRecuerdo: false,
+    // 4 acertijos familiares para desbloquear la web (fáciles, divertidos y con pista)
+    acertijos: [
+      {
+        id: "candado-brindis",
+        titulo: "Candado 1 · El Brindis",
+        icono: "🥂",
+        pregunta: "No tiene patas ni camina, pero en la mesa sube la alegría y hace burbujas en la copa para brindar por el 2026.",
+        pista: "Está frío en la sección de bebidas y siempre suena ¡chin-chin!",
+        respuestas: ["cava", "el cava", "champan", "champán", "champagne", "espumoso", "vino espumoso"]
+      },
+      {
+        id: "candado-llavero",
+        titulo: "Candado 2 · El Llavero",
+        icono: "💾",
+        pregunta: "Antes guardaba archivos en los años 90; hoy cabe en la palma de tu mano, es de colores y te ha traído hasta esta web.",
+        pista: "Lo acabas de acercar a tu móvil hace unos segundos.",
+        respuestas: ["disquete", "el disquete", "diskette", "floppy", "floppy disk", "llavero", "nfc", "disquete nfc"]
+      },
+      {
+        id: "candado-dulce",
+        titulo: "Candado 3 · La Hora Dulce",
+        icono: "🍰",
+        pregunta: "Es italiano, alto y esponjoso, lleva fruta o chocolate y en Navidad nunca falta junto al tiramisú.",
+        pista: "Empieza por 'P' y viene en una caja muy navideña.",
+        respuestas: ["panettone", "el panettone", "panetone", "panetón", "paneton"]
+      },
+      {
+        id: "candado-mar",
+        titulo: "Candado 4 · El Rey de la Mesa",
+        icono: "🦐",
+        pregunta: "Soy rojo como el gorro de Papá Noel, vengo del mar y paso por la plancha con un toque de sal.",
+        pista: "Se pela con los dedos y es la estrella de los aperitivos.",
+        respuestas: ["gamba", "gambas", "gamba roja", "la gamba", "la gamba roja", "gambas rojas"]
+      }
+    ],
+    // Minijuego extra desbloqueado tras derrotar al Grinch
+    minijuego: {
+      activo: true,
+      titulo: "Memoria Navideña",
+      subtitulo: "Reto extra desbloqueado tras derrotar al Grinch. ¡Encuentra las 6 parejas en el menor número de intentos!",
+      parejas: ["🥂", "🎄", "💾", "🦐", "🍰", "⭐"]
+    }
+  },
+
+  // 7. Pie de página
   pie: {
     dedicatoria: "Con todo nuestro cariño, para que esta noche nos acompañe todo el año.",
     anio: "2026"

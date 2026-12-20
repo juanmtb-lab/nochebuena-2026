@@ -20,8 +20,46 @@
 <body>
   <!-- Lienzo sutil de nieve (respetando prefers-reduced-motion) -->
   <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
+  <!-- Lienzo breve de confeti dorado al derrotar al Grinch -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
 
-  <main class="page">
+  <!-- PANTALLA DE BLOQUEO: EL ROBO DEL GRINCH (activa hasta romper los 4 candados) -->
+  <section id="grinch-lock-screen" class="grinch-lock-screen" aria-label="El Robo del Grinch" hidden>
+    <div class="lock-inner">
+      <div class="card card-ivory grinch-lock-card">
+        <div class="grinch-lock-hero">
+          <div class="grinch-avatar-ring">
+            <img id="lock-grinch-img" src="assets/img/grinch-travieso.jpg" alt="Personaje verde navideño travieso">
+          </div>
+          <span class="section-eyebrow">Nochebuena 2026 · Misión familiar</span>
+          <h1 id="lock-title" class="lock-title">El Robo del Grinch</h1>
+          <p id="lock-subtitle" class="lock-subtitle"></p>
+          <p id="lock-intro" class="lock-intro"></p>
+        </div>
+
+        <div class="lock-progress-box">
+          <div class="lock-progress-top">
+            <span id="lock-player-label" class="lock-player-label">Equipo familiar</span>
+            <span id="lock-progress-count" class="lock-progress-count">0 / 4 candados</span>
+          </div>
+          <div class="lock-progress-track">
+            <div id="lock-progress-fill" class="lock-progress-fill" style="width: 0%"></div>
+          </div>
+          <p id="lock-sync-note" class="lock-sync-note"></p>
+        </div>
+
+        <div id="riddles-list" class="riddles-list"></div>
+
+        <div class="lock-footer-actions">
+          <button type="button" id="btn-change-player" class="btn-link-subtle">
+            Cambiar mi nombre
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main-page" class="page">
     <!-- 1. CABECERA (HERO) -->
     <header class="hero">
       <div class="hero-ornament" aria-hidden="true">
@@ -161,13 +199,76 @@
       <div id="momentos-grid" class="moments-grid" hidden></div>
     </section>
 
-    <!-- 6. PIE DE PÁGINA -->
+    <!-- 6. MINIJUEGO EXTRA: MEMORIA NAVIDEÑA (visible una vez desbloqueada la web) -->
+    <section id="section-minijuego" class="card card-ivory minigame-card" aria-labelledby="minijuego-title" hidden>
+      <div class="section-heading">
+        <span class="section-icon" aria-hidden="true">🎮</span>
+        <div>
+          <span class="section-eyebrow">Extra desbloqueado</span>
+          <h2 id="minijuego-title" class="section-title">Memoria Navideña</h2>
+          <p id="minijuego-subtitle" class="section-subtitle"></p>
+        </div>
+      </div>
+
+      <div class="memory-stats-bar">
+        <div class="memory-stat">
+          <span class="memory-stat-label">Intentos</span>
+          <strong id="memory-moves" class="memory-stat-value">0</strong>
+        </div>
+        <div class="memory-stat">
+          <span class="memory-stat-label">Tiempo</span>
+          <strong id="memory-time" class="memory-stat-value">0s</strong>
+        </div>
+        <div class="memory-stat">
+          <span class="memory-stat-label">Récord</span>
+          <strong id="memory-best" class="memory-stat-value">—</strong>
+        </div>
+      </div>
+
+      <div id="memory-grid" class="memory-grid" role="grid" aria-label="Tablero de memoria navideña"></div>
+
+      <p id="memory-status" class="memory-status" aria-live="polite"></p>
+
+      <button type="button" id="btn-memory-reset" class="btn btn-secondary memory-reset-btn">
+        🔄 Jugar nueva partida
+      </button>
+    </section>
+
+    <!-- 7. PIE DE PÁGINA -->
     <footer class="footer">
       <div class="footer-divider" aria-hidden="true"></div>
       <p id="footer-dedicatoria" class="footer-dedicatoria"></p>
       <p id="footer-anio" class="footer-anio"></p>
     </footer>
   </main>
+
+  <!-- POP-UP DE BIENVENIDA GUIADO POR EL GRINCH (1.ª visita / repetida / victoria) -->
+  <dialog id="grinch-modal" class="grinch-modal" aria-labelledby="grinch-modal-title">
+    <div class="grinch-modal-card">
+      <div class="grinch-modal-avatar">
+        <img id="grinch-modal-img" src="assets/img/grinch-travieso.jpg" alt="Guía navideño de Nochebuena">
+      </div>
+      <span id="grinch-modal-badge" class="grinch-modal-badge">Primera visita</span>
+      <h2 id="grinch-modal-title" class="grinch-modal-title">¡Bienvenido a Nochebuena 2026!</h2>
+      <p id="grinch-modal-text" class="grinch-modal-text"></p>
+
+      <div id="grinch-name-wrap" class="grinch-name-wrap">
+        <label for="grinch-name-input" class="grinch-name-label">¿Cómo te llamas? (opcional)</label>
+        <input
+          type="text"
+          id="grinch-name-input"
+          class="grinch-name-input"
+          maxlength="28"
+          placeholder="Ej. Tía Marta, Juanma, Abuelo..."
+          autocomplete="given-name"
+        >
+      </div>
+
+      <button type="button" id="grinch-modal-cta" class="btn btn-primary grinch-modal-cta">
+        ¡Aceptar el reto!
+      </button>
+    </div>
+  </dialog>
 
   <!-- LIGHTBOX NATIVO LIGERO PARA AMPLIAR FOTOS -->
   <dialog id="lightbox" class="lightbox" aria-label="Visor de fotografía">
