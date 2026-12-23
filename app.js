@@ -930,7 +930,31 @@
     const modalText = $("grinch-modal-text");
     const nameWrap = $("grinch-name-wrap");
     const nameInput = $("grinch-name-input");
+    const nameError = $("grinch-name-error");
     const modalCta = $("grinch-modal-cta");
+    let modalRequiereNombre = false;
+
+    if (nameInput && nameError) {
+      nameInput.addEventListener("input", () => {
+        if (nameInput.value.trim().length > 0) {
+          nameError.hidden = true;
+          nameError.textContent = "";
+        }
+      });
+    }
+
+    if (modal) {
+      modal.addEventListener("cancel", (e) => {
+        if (modalRequiereNombre && !nombreJugador) {
+          e.preventDefault();
+          if (nameError) {
+            nameError.textContent = "Escribe tu nombre antes de empezar.";
+            nameError.hidden = false;
+          }
+          if (nameInput) nameInput.focus();
+        }
+      });
+    }
 
     const apiUrl = (cfg.menu?.votaciones?.urlApi || "").trim();
     const modoApi = !modoPrueba && apiUrl.length > 0;
@@ -1035,20 +1059,32 @@
       modalText.textContent = opciones.texto;
       modalCta.textContent = opciones.cta;
 
-      nameWrap.hidden = !opciones.pedirNombre;
-      if (opciones.pedirNombre) {
+      modalRequiereNombre = Boolean(opciones.pedirNombre);
+      nameWrap.hidden = !modalRequiereNombre;
+      if (nameError) {
+        nameError.hidden = true;
+        nameError.textContent = "";
+      }
+      if (modalRequiereNombre) {
         nameInput.value = nombreJugador;
       }
 
       modalCta.onclick = () => {
-        if (opciones.pedirNombre) {
+        if (modalRequiereNombre) {
           const limpio = nameInput.value.trim().slice(0, 28);
-          if (limpio) {
-            nombreJugador = limpio;
-            escribirStorage(KEY_NOMBRE, nombreJugador);
-            actualizarEtiquetaJugador();
+          if (!limpio) {
+            if (nameError) {
+              nameError.textContent = "Escribe tu nombre antes de empezar.";
+              nameError.hidden = false;
+            }
+            nameInput.focus();
+            return;
           }
+          nombreJugador = limpio;
+          escribirStorage(KEY_NOMBRE, nombreJugador);
+          actualizarEtiquetaJugador();
         }
+        modalRequiereNombre = false;
         if (typeof modal.close === "function" && modal.open) {
           modal.close();
         } else {
@@ -1741,7 +1777,7 @@
       if (!derrotadoAhora && bloquearSegunModo) {
         abrirModal({
           imagen: gCfg.imagenTravieso || "assets/img/grinch-travieso.jpg",
-          badge: esPrimeraVisita ? "Primera visita" : `Visita n.º ${numeroVisita}`,
+          badge: "El Robo del Grinch",
           titulo: esPrimeraVisita
             ? "¡Alto ahí! He bloqueado la cena"
             : `¡Otra vez por aquí${nombreParaSaludo()}!`,
@@ -1756,7 +1792,7 @@
       } else if (esPrimeraVisita) {
         abrirModal({
           imagen: gCfg.imagenDerrotado || "assets/img/grinch-derrotado.jpg",
-          badge: "Primera visita",
+          badge: "Nochebuena 2026",
           titulo: "¡Bienvenido a Nochebuena 2026!",
           texto: gCfg.mensajeVictoriaPrimera,
           cta: "Entrar a la web",
@@ -1765,11 +1801,11 @@
       } else {
         abrirModal({
           imagen: gCfg.imagenDerrotado || "assets/img/grinch-derrotado.jpg",
-          badge: `Visita n.º ${numeroVisita}`,
+          badge: "Nochebuena 2026",
           titulo: `¡Hola de nuevo${nombreParaSaludo()}!`,
           texto: gCfg.mensajeVictoriaRepetida.replace("{nombre}", nombreParaSaludo()),
           cta: "Continuar",
-          pedirNombre: false
+          pedirNombre: !nombreJugador
         });
       }
     }

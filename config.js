@@ -283,7 +283,7 @@ window.NOCHEBUENA_CONFIG = {
     tituloLock: "El Robo del Grinch",
     subtituloLock: "¡He escondido Nochebuena 2026 bajo 5 candados!",
     introLock: "Si queréis recuperar las fotos, la carta y la música, tendréis que descifrar estos 5 acertijos navideños en familia.",
-    mensajeBienvenidaPrimera: "¡Vaya, vaya! ¿Otro humano con un disquete mágico? Esta noche me he apoderado de Nochebuena 2026. Dime cómo te llamas (opcional) y demuestra si tu familia puede descifrar mis 5 enigmas.",
+    mensajeBienvenidaPrimera: "¡Vaya, vaya! ¿Otro humano con un disquete mágico? Esta noche me he apoderado de Nochebuena 2026. Dime cómo te llamas y demuestra si tu familia puede descifrar mis 5 enigmas.",
     mensajeBienvenidaRepetida: "¡Otra vez por aquí{nombre}! Parece que mis enigmas os hacen pensar… ¡Solo quedan {restantes} candados para recuperar vuestra cena!",
     mensajeVictoriaPrimera: "¡Argh! ¡Me habéis ganado esta vez! Habéis trabajado en equipo y mi corazón ha crecido tres tallas. ¡Que disfrutéis de Nochebuena 2026 y de mi minijuego secreto!",
     mensajeVictoriaRepetida: "¡Hola de nuevo{nombre}! Esta noche ya me derrotasteis… ¡Pasadlo en grande, subid muchas fotos y probad a batir el récord de Memoria Navideña!",

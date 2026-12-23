@@ -1413,6 +1413,13 @@ body {
   outline-offset: 1px;
 }
 
+.grinch-name-error {
+  margin: 7px 2px 0;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: #A23B2B;
+}
+
 .grinch-modal-cta {
   margin-top: 18px;
 }

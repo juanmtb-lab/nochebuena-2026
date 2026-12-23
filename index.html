@@ -340,12 +340,12 @@
       <div class="grinch-modal-avatar">
         <img id="grinch-modal-img" src="assets/img/grinch-travieso.jpg" alt="Guía navideño de Nochebuena">
       </div>
-      <span id="grinch-modal-badge" class="grinch-modal-badge">Primera visita</span>
+      <span id="grinch-modal-badge" class="grinch-modal-badge">Nochebuena 2026</span>
       <h2 id="grinch-modal-title" class="grinch-modal-title">¡Bienvenido a Nochebuena 2026!</h2>
       <p id="grinch-modal-text" class="grinch-modal-text"></p>
 
       <div id="grinch-name-wrap" class="grinch-name-wrap">
-        <label for="grinch-name-input" class="grinch-name-label">¿Cómo te llamas? (opcional)</label>
+        <label for="grinch-name-input" class="grinch-name-label">¿Cómo te llamas? *</label>
         <input
           type="text"
           id="grinch-name-input"
@@ -353,7 +353,9 @@
           maxlength="28"
           placeholder="Ej. Tía Marta, Juanma, Abuelo..."
           autocomplete="given-name"
+          required
         >
+        <p id="grinch-name-error" class="grinch-name-error" role="alert" hidden></p>
       </div>
 
       <button type="button" id="grinch-modal-cta" class="btn btn-primary grinch-modal-cta">
