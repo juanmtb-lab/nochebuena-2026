@@ -84,8 +84,8 @@ window.NOCHEBUENA_CONFIG = {
         imagenAlt: "Mesa navideña con marisco, gamba roja, ostras, vieiras y tabla de embutidos",
         platos: [
           {
-            nombre: "Ensaladilla rusa",
-            detalle: "Acompañada de marineras con anchoas",
+            nombre: "Ensaladillas variadas",
+            detalle: "Acompañadas de marineras con anchoas",
             etiqueta: "Clásico"
           },
           {
@@ -102,11 +102,6 @@ window.NOCHEBUENA_CONFIG = {
             nombre: "Tostas de ahumados",
             detalle: "Estilo Tuc con queso parmesano rallado por encima",
             etiqueta: "Bocado"
-          },
-          {
-            nombre: "Pata de pulpo",
-            detalle: "Tierna y en su punto",
-            etiqueta: "Del mar"
           },
           {
             nombre: "Tabla de embutidos",
@@ -142,12 +137,12 @@ window.NOCHEBUENA_CONFIG = {
         categoria: "Postres",
         subtitulo: "El toque dulce para cerrar la cena",
         imagen: "assets/img/menu-postres.jpg",
-        imagenAlt: "Tiramisú artesanal, panettone navideño y dulces variados",
+        imagenAlt: "Tarta de queso casera, panettone navideño y dulces variados",
         platos: [
           {
-            nombre: "Tiramisú",
-            detalle: "Cremoso, suave y con su punto de cacao",
-            etiqueta: "Dulce"
+            nombre: "Tarta de queso casera",
+            detalle: "Horneada, cremosa y hecha en casa",
+            etiqueta: "Casera"
           },
           {
             nombre: "Panettone",
@@ -393,7 +388,7 @@ window.NOCHEBUENA_CONFIG = {
           { palabra: "Chimenea", categoria: "En casa" },
           { palabra: "Reyes Magos", categoria: "Personajes" },
           { palabra: "Villancico", categoria: "Ambiente" },
-          { palabra: "Tiramisú", categoria: "Dulces" }
+          { palabra: "Tarta de queso", categoria: "Dulces" }
         ]
       }
     }
