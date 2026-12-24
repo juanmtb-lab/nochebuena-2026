@@ -334,6 +334,38 @@
     </footer>
   </main>
 
+  <!-- PANTALLA DE CELEBRACIÓN AL DESBLOQUEAR TODOS LOS CANDADOS -->
+  <div id="victory-overlay" class="victory-overlay" role="dialog" aria-modal="true" aria-labelledby="victory-title" hidden>
+    <div class="victory-backdrop" aria-hidden="true"></div>
+    <div class="victory-sparkles" aria-hidden="true">
+      <span class="v-sparkle s1">✨</span>
+      <span class="v-sparkle s2">⭐</span>
+      <span class="v-sparkle s3">🥂</span>
+      <span class="v-sparkle s4">✨</span>
+      <span class="v-sparkle s5">🎄</span>
+      <span class="v-sparkle s6">⭐</span>
+    </div>
+
+    <div class="victory-card">
+      <div class="victory-visual">
+        <div class="victory-rays" aria-hidden="true"></div>
+        <div class="victory-halo" aria-hidden="true"></div>
+        <div class="victory-avatar">
+          <img id="victory-grinch-img" src="assets/img/grinch-derrotado.jpg" alt="El Grinch feliz celebrando la Nochebuena">
+        </div>
+      </div>
+
+      <span id="victory-badge" class="victory-badge">🔓 5 / 5 candados rotos</span>
+      <h2 id="victory-title" class="victory-title">¡Enhorabuena!</h2>
+      <p id="victory-wish" class="victory-wish">¡Feliz Nochebuena 2026! 🎄</p>
+      <p id="victory-text" class="victory-text"></p>
+
+      <button type="button" id="btn-victory-enter" class="btn btn-primary victory-cta">
+        🎉 Entrar a Nochebuena 2026
+      </button>
+    </div>
+  </div>
+
   <!-- POP-UP DE BIENVENIDA GUIADO POR EL GRINCH (1.ª visita / repetida / victoria) -->
   <dialog id="grinch-modal" class="grinch-modal" aria-labelledby="grinch-modal-title">
     <div class="grinch-modal-card">

@@ -1116,42 +1116,88 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const colores = ["#D1AF64", "#F0E1BA", "#FAF7F2", "#8A6240", "#2A7B57", "#C84B31"];
-      const piezas = Array.from({ length: 90 }, () => ({
-        x: w * 0.5 + (Math.random() - 0.5) * w * 0.45,
-        y: h * 0.25 + (Math.random() - 0.5) * 60,
-        vx: (Math.random() - 0.5) * 9,
-        vy: -5 - Math.random() * 6,
-        size: 5 + Math.random() * 6,
-        color: colores[Math.floor(Math.random() * colores.length)],
-        rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.25
-      }));
+      const piezas = [];
+      function crearRafaga(cantidad, originX, originY, fuerzaY) {
+        for (let i = 0; i < cantidad; i++) {
+          piezas.push({
+            x: originX + (Math.random() - 0.5) * w * 0.24,
+            y: originY + (Math.random() - 0.5) * 40,
+            vx: (Math.random() - 0.5) * 11,
+            vy: -fuerzaY - Math.random() * 6.5,
+            size: 5 + Math.random() * 7,
+            color: colores[Math.floor(Math.random() * colores.length)],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.28,
+            life: 0,
+            maxLife: 145 + Math.floor(Math.random() * 55)
+          });
+        }
+      }
+
+      crearRafaga(85, w * 0.5, h * 0.34, 6.5);
+      window.setTimeout(() => crearRafaga(45, w * 0.22, h * 0.42, 7.5), 260);
+      window.setTimeout(() => crearRafaga(45, w * 0.78, h * 0.42, 7.5), 480);
 
       let frames = 0;
       function anim() {
         frames++;
         ctx.clearRect(0, 0, w, h);
-        piezas.forEach((p) => {
+        for (let i = piezas.length - 1; i >= 0; i--) {
+          const p = piezas[i];
+          p.life++;
           p.x += p.vx;
           p.y += p.vy;
-          p.vy += 0.22;
+          p.vy += 0.2;
           p.rot += p.vrot;
+          if (p.life >= p.maxLife || p.y > h + 30) {
+            piezas.splice(i, 1);
+            continue;
+          }
           ctx.save();
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rot);
           ctx.fillStyle = p.color;
-          ctx.globalAlpha = Math.max(0, 1 - frames / 150);
+          ctx.globalAlpha = Math.max(0, 1 - p.life / p.maxLife);
           ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
           ctx.restore();
-        });
+        }
 
-        if (frames < 155) {
+        if (piezas.length > 0 || frames < 50) {
           window.requestAnimationFrame(anim);
         } else {
           ctx.clearRect(0, 0, w, h);
         }
       }
       window.requestAnimationFrame(anim);
+    }
+
+    function mostrarCelebracionVictoria() {
+      const overlay = $("victory-overlay");
+      const enterBtn = $("btn-victory-enter");
+      if (!overlay) return;
+
+      $("victory-grinch-img").src = gCfg.imagenDerrotado || "assets/img/grinch-derrotado.jpg";
+      $("victory-badge").textContent = `🔓 ${totalAcertijos} / ${totalAcertijos} candados rotos`;
+      $("victory-title").textContent = nombreJugador
+        ? `¡Enhorabuena, ${nombreJugador}!`
+        : "¡Enhorabuena, familia!";
+      $("victory-wish").textContent = "¡Feliz Nochebuena 2026! 🎄";
+      $("victory-text").textContent = gCfg.mensajeVictoriaPrimera;
+
+      overlay.classList.remove("is-closing");
+      overlay.hidden = false;
+      lanzarConfeti();
+
+      if (enterBtn) {
+        enterBtn.onclick = () => {
+          overlay.classList.add("is-closing");
+          window.setTimeout(() => {
+            overlay.hidden = true;
+            overlay.classList.remove("is-closing");
+          }, 420);
+        };
+        enterBtn.focus();
+      }
     }
 
     function actualizarEtiquetaJugador() {
@@ -1169,15 +1215,7 @@
 
       if (derrotado && celebrarSiAcabaDeGanar && !yaCelebrado) {
         yaCelebrado = true;
-        lanzarConfeti();
-        abrirModal({
-          imagen: gCfg.imagenDerrotado || "assets/img/grinch-derrotado.jpg",
-          badge: "¡Victoria familiar!",
-          titulo: "¡Habéis derrotado al Grinch!",
-          texto: gCfg.mensajeVictoriaPrimera,
-          cta: "🎉 Entrar a Nochebuena 2026",
-          pedirNombre: false
-        });
+        mostrarCelebracionVictoria();
       }
 
       if (!debeBloquear && gCfg.minijuego?.activo) {
@@ -1773,7 +1811,12 @@
     const derrotadoAhora = estaDerrotado();
     const restantes = Math.max(0, totalAcertijos - contarResueltos());
 
-    if (!forzarDesbloqueo) {
+    if (params.get("victoria") === "1") {
+      lockScreen.hidden = true;
+      mainPage.hidden = false;
+      if (gCfg.minijuego?.activo) iniciarMinijuegoMemoria();
+      mostrarCelebracionVictoria();
+    } else if (!forzarDesbloqueo) {
       if (!derrotadoAhora && bloquearSegunModo) {
         abrirModal({
           imagen: gCfg.imagenTravieso || "assets/img/grinch-travieso.jpg",
