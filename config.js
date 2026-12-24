@@ -81,7 +81,7 @@ window.NOCHEBUENA_CONFIG = {
         categoria: "Aperitivos y Primeros",
         subtitulo: "Para compartir al centro y empezar celebrando",
         imagen: "assets/img/menu-aperitivos.jpg",
-        imagenAlt: "Mesa navideña con marisco, gamba roja, ostras, vieiras y tabla de embutidos",
+        imagenAlt: "Mesa navideña con marisco, gamba roja, ostras, zamburiñas y tabla de embutidos",
         platos: [
           {
             nombre: "Ensaladillas variadas",
@@ -119,7 +119,7 @@ window.NOCHEBUENA_CONFIG = {
             etiqueta: "Del mar"
           },
           {
-            nombre: "Vieiras",
+            nombre: "Zamburiñas",
             detalle: "Delicadas y llenas de sabor",
             etiqueta: "Del mar"
           },
@@ -153,6 +153,11 @@ window.NOCHEBUENA_CONFIG = {
             nombre: "Dulces varios",
             detalle: "Surtido navideño para compartir al centro",
             etiqueta: "Tradición"
+          },
+          {
+            nombre: "Piña",
+            detalle: "Fresca y natural para aligerar la cena",
+            etiqueta: "Fruta"
           }
         ]
       },
