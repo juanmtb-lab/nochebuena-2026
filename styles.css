@@ -296,23 +296,10 @@ body {
 /* --------------------------------------------------------------------------
    1b. CARRUSEL AUTOMÁTICO DE FOTOS EN EL INICIO
    -------------------------------------------------------------------------- */
-.carousel-card {
-  padding: 16px 14px 18px;
+.carousel-block {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.carousel-header {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--wood);
+  gap: 10px;
 }
 
 .carousel-viewport {

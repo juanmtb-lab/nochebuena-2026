@@ -129,26 +129,19 @@
   $("album-ayuda").textContent = cfg.album.ayudaSubir || "";
 
   /* --------------------------------------------------------------------------
-     2b. CARRUSEL AUTOMÁTICO DE FOTOS (ENLACE DIRECTO A GOOGLE FOTOS)
+     2b. CARRUSEL LIMPIO DE FOTOS DENTRO DE LA TARJETA ÚNICA DEL ÁLBUM
      -------------------------------------------------------------------------- */
   function iniciarCarrusel() {
     const carCfg = cfg.carrusel;
-    const section = $("section-carrusel");
-    if (!carCfg || carCfg.mostrar === false || !section) return;
+    const block = $("carousel-block");
+    const eyebrow = $("carousel-eyebrow");
+    if (eyebrow && carCfg?.etiqueta) {
+      eyebrow.textContent = carCfg.etiqueta;
+    }
+    if (!carCfg || carCfg.mostrar === false || !block) return;
 
-    const fotos =
-      Array.isArray(carCfg.fotos) && carCfg.fotos.length > 0
-        ? carCfg.fotos
-        : Array.isArray(cfg.momentos?.fotos)
-          ? cfg.momentos.fotos
-          : [];
-
+    const fotos = Array.isArray(carCfg.fotos) ? carCfg.fotos.filter(Boolean) : [];
     if (fotos.length === 0) return;
-
-    $("carousel-eyebrow").textContent = carCfg.etiqueta || "Recuerdos de Nochebuena 2026";
-    const linkNote = $("carousel-link-note");
-    linkNote.href = albumUrl;
-    linkNote.textContent = (carCfg.textoAccion || "Toca cualquier foto para abrir el álbum") + " →";
 
     const viewport = $("carousel-viewport");
     const track = $("carousel-track");
@@ -161,37 +154,24 @@
     dotsWrap.textContent = "";
 
     fotos.forEach((foto, idx) => {
+      const src = typeof foto === "string" ? foto : foto.src;
+      const alt = (typeof foto === "object" && foto.alt) || `Foto ${idx + 1} de Nochebuena 2026`;
+      if (!src) return;
+
       const slide = document.createElement("a");
       slide.className = "carousel-slide";
       slide.href = albumUrl;
       slide.target = "_blank";
       slide.rel = "noopener noreferrer";
-      slide.setAttribute(
-        "aria-label",
-        foto.pie ? `${foto.pie} — Abrir álbum en Google Fotos` : `Foto ${idx + 1} — Abrir álbum en Google Fotos`
-      );
+      slide.setAttribute("aria-label", `${alt} — Abrir álbum en Google Fotos`);
 
       const img = document.createElement("img");
-      img.src = foto.src;
-      img.alt = foto.alt || foto.pie || `Recuerdo ${idx + 1}`;
+      img.src = src;
+      img.alt = alt;
       img.loading = idx === 0 ? "eager" : "lazy";
       img.decoding = "async";
       slide.appendChild(img);
 
-      const overlay = document.createElement("div");
-      overlay.className = "carousel-slide-overlay";
-
-      const caption = document.createElement("span");
-      caption.className = "carousel-caption";
-      caption.textContent = foto.pie || "";
-      overlay.appendChild(caption);
-
-      const pill = document.createElement("span");
-      pill.className = "carousel-open-pill";
-      pill.textContent = "Ver álbum ↗";
-      overlay.appendChild(pill);
-
-      slide.appendChild(overlay);
       track.appendChild(slide);
 
       if (fotos.length > 1) {
@@ -208,6 +188,9 @@
       }
     });
 
+    const total = track.children.length;
+    if (total === 0) return;
+
     const dots = Array.from(dotsWrap.querySelectorAll(".carousel-dot"));
     let indice = 0;
     let autoplayId = null;
@@ -217,12 +200,12 @@
 
     function actualizarVista() {
       track.style.transform = `translateX(-${indice * 100}%)`;
-      counterEl.textContent = fotos.length > 1 ? `${indice + 1} / ${fotos.length}` : "";
+      counterEl.textContent = total > 1 ? `${indice + 1} / ${total}` : "";
       dots.forEach((d, i) => d.classList.toggle("is-active", i === indice));
     }
 
     function irASlide(nuevo) {
-      indice = (nuevo + fotos.length) % fotos.length;
+      indice = (nuevo + total) % total;
       actualizarVista();
     }
 
@@ -235,12 +218,12 @@
 
     function reiniciarAutoplay() {
       pararAutoplay();
-      if (fotos.length > 1 && autoplayMs > 0 && !reduceMotion && !document.hidden) {
+      if (total > 1 && autoplayMs > 0 && !reduceMotion && !document.hidden) {
         autoplayId = window.setInterval(() => irASlide(indice + 1), autoplayMs);
       }
     }
 
-    const hayVarias = fotos.length > 1;
+    const hayVarias = total > 1;
     prevBtn.hidden = !hayVarias;
     nextBtn.hidden = !hayVarias;
     dotsWrap.hidden = !hayVarias;
@@ -291,7 +274,7 @@
 
     actualizarVista();
     reiniciarAutoplay();
-    section.hidden = false;
+    block.hidden = false;
   }
 
   iniciarCarrusel();

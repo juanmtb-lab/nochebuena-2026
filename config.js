@@ -55,15 +55,15 @@ window.NOCHEBUENA_CONFIG = {
     ayudaSubir: "Al abrir el álbum, pulsa el icono de + o 'Añadir fotos' para compartir tus recuerdos."
   },
 
-  // 2b. Carrusel automático en el inicio (lleva directo al álbum de Google Fotos)
+  // 2b. Carrusel automático dentro de la tarjeta única del álbum
   carrusel: {
     mostrar: true,
     autoplayMs: 4200, // Tiempo entre fotos en milisegundos (0 = manual)
-    etiqueta: "Recuerdos de Nochebuena 2026",
-    textoAccion: "Toca cualquier foto para abrir el álbum en Google Fotos",
+    etiqueta: "Álbum compartido · Recuerdos de Nochebuena",
     /**
-     * Añade aquí tus fotos reales (guardadas en assets/img/, ej. "assets/img/carrusel-01.jpg").
-     * Mientras esté vacío [], mostrará automáticamente las fotos de `momentos.fotos`.
+     * Pon aquí únicamente tus fotos reales guardadas en assets/img/
+     * (p. ej. "assets/img/foto-01.jpg"). Se mostrarán limpias, sin texto encima,
+     * y al tocar cualquiera se abrirá el álbum compartido de Google Fotos.
      */
     fotos: []
   },
