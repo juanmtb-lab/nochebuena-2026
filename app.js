@@ -129,6 +129,174 @@
   $("album-ayuda").textContent = cfg.album.ayudaSubir || "";
 
   /* --------------------------------------------------------------------------
+     2b. CARRUSEL AUTOMÁTICO DE FOTOS (ENLACE DIRECTO A GOOGLE FOTOS)
+     -------------------------------------------------------------------------- */
+  function iniciarCarrusel() {
+    const carCfg = cfg.carrusel;
+    const section = $("section-carrusel");
+    if (!carCfg || carCfg.mostrar === false || !section) return;
+
+    const fotos =
+      Array.isArray(carCfg.fotos) && carCfg.fotos.length > 0
+        ? carCfg.fotos
+        : Array.isArray(cfg.momentos?.fotos)
+          ? cfg.momentos.fotos
+          : [];
+
+    if (fotos.length === 0) return;
+
+    $("carousel-eyebrow").textContent = carCfg.etiqueta || "Recuerdos de Nochebuena 2026";
+    const linkNote = $("carousel-link-note");
+    linkNote.href = albumUrl;
+    linkNote.textContent = (carCfg.textoAccion || "Toca cualquier foto para abrir el álbum") + " →";
+
+    const viewport = $("carousel-viewport");
+    const track = $("carousel-track");
+    const dotsWrap = $("carousel-dots");
+    const prevBtn = $("carousel-prev");
+    const nextBtn = $("carousel-next");
+    const counterEl = $("carousel-counter");
+
+    track.textContent = "";
+    dotsWrap.textContent = "";
+
+    fotos.forEach((foto, idx) => {
+      const slide = document.createElement("a");
+      slide.className = "carousel-slide";
+      slide.href = albumUrl;
+      slide.target = "_blank";
+      slide.rel = "noopener noreferrer";
+      slide.setAttribute(
+        "aria-label",
+        foto.pie ? `${foto.pie} — Abrir álbum en Google Fotos` : `Foto ${idx + 1} — Abrir álbum en Google Fotos`
+      );
+
+      const img = document.createElement("img");
+      img.src = foto.src;
+      img.alt = foto.alt || foto.pie || `Recuerdo ${idx + 1}`;
+      img.loading = idx === 0 ? "eager" : "lazy";
+      img.decoding = "async";
+      slide.appendChild(img);
+
+      const overlay = document.createElement("div");
+      overlay.className = "carousel-slide-overlay";
+
+      const caption = document.createElement("span");
+      caption.className = "carousel-caption";
+      caption.textContent = foto.pie || "";
+      overlay.appendChild(caption);
+
+      const pill = document.createElement("span");
+      pill.className = "carousel-open-pill";
+      pill.textContent = "Ver álbum ↗";
+      overlay.appendChild(pill);
+
+      slide.appendChild(overlay);
+      track.appendChild(slide);
+
+      if (fotos.length > 1) {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "carousel-dot" + (idx === 0 ? " is-active" : "");
+        dot.setAttribute("role", "tab");
+        dot.setAttribute("aria-label", `Ir a la foto ${idx + 1}`);
+        dot.addEventListener("click", () => {
+          irASlide(idx);
+          reiniciarAutoplay();
+        });
+        dotsWrap.appendChild(dot);
+      }
+    });
+
+    const dots = Array.from(dotsWrap.querySelectorAll(".carousel-dot"));
+    let indice = 0;
+    let autoplayId = null;
+    let touchStartX = 0;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const autoplayMs = Number(carCfg.autoplayMs) || 0;
+
+    function actualizarVista() {
+      track.style.transform = `translateX(-${indice * 100}%)`;
+      counterEl.textContent = fotos.length > 1 ? `${indice + 1} / ${fotos.length}` : "";
+      dots.forEach((d, i) => d.classList.toggle("is-active", i === indice));
+    }
+
+    function irASlide(nuevo) {
+      indice = (nuevo + fotos.length) % fotos.length;
+      actualizarVista();
+    }
+
+    function pararAutoplay() {
+      if (autoplayId !== null) {
+        window.clearInterval(autoplayId);
+        autoplayId = null;
+      }
+    }
+
+    function reiniciarAutoplay() {
+      pararAutoplay();
+      if (fotos.length > 1 && autoplayMs > 0 && !reduceMotion && !document.hidden) {
+        autoplayId = window.setInterval(() => irASlide(indice + 1), autoplayMs);
+      }
+    }
+
+    const hayVarias = fotos.length > 1;
+    prevBtn.hidden = !hayVarias;
+    nextBtn.hidden = !hayVarias;
+    dotsWrap.hidden = !hayVarias;
+    counterEl.hidden = !hayVarias;
+
+    prevBtn.addEventListener("click", () => {
+      irASlide(indice - 1);
+      reiniciarAutoplay();
+    });
+
+    nextBtn.addEventListener("click", () => {
+      irASlide(indice + 1);
+      reiniciarAutoplay();
+    });
+
+    viewport.addEventListener("mouseenter", pararAutoplay);
+    viewport.addEventListener("mouseleave", reiniciarAutoplay);
+
+    viewport.addEventListener(
+      "touchstart",
+      (e) => {
+        if (e.changedTouches.length === 1) {
+          touchStartX = e.changedTouches[0].clientX;
+          pararAutoplay();
+        }
+      },
+      { passive: true }
+    );
+
+    viewport.addEventListener(
+      "touchend",
+      (e) => {
+        if (e.changedTouches.length === 1) {
+          const diffX = e.changedTouches[0].clientX - touchStartX;
+          if (Math.abs(diffX) > 40) {
+            irASlide(diffX < 0 ? indice + 1 : indice - 1);
+          }
+        }
+        reiniciarAutoplay();
+      },
+      { passive: true }
+    );
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) pararAutoplay();
+      else reiniciarAutoplay();
+    });
+
+    actualizarVista();
+    reiniciarAutoplay();
+    section.hidden = false;
+  }
+
+  iniciarCarrusel();
+
+  /* --------------------------------------------------------------------------
      3. EL MENÚ DE ESTA NOCHE (CARTA INTERACTIVA + PUNTUACIONES Y RANKING)
      -------------------------------------------------------------------------- */
   const mostrarMenu =
